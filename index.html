@@ -64,6 +64,7 @@ body.lect .btn{background:#eef3f5;color:#6b5314;border:1px solid #c9b57a;border-
 .tabs.sub{border-top:3px solid var(--accent);margin-top:10px;border-top-left-radius:0}
 @media (max-width:640px){.tabs:not(.sub){flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none;padding-bottom:11px;margin-bottom:-11px}.tabs:not(.sub)::-webkit-scrollbar{display:none}.tabs:not(.sub) button{flex:0 0 auto;white-space:nowrap;padding:7px 9px;font-size:13px}.tabs:not(.sub)>.small{display:none}.tabs:not(.sub)>.btn{margin-left:auto}}
 .lnk[title^="Archive"]{font-size:20px!important;font-weight:700}
+sub,sup{line-height:0}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><img src="icon.svg" alt="" width="38" height="38"><span>Biology Lessons<small>MATSEC Intermediate</small></span></div><div id="hdr"></div></div></header>
 <main><div class="wrap" id="app"></div></main>
@@ -709,4 +710,39 @@ async function enablePush(quiet){const say=m=>{if(!quiet)alert(m)};
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 route();
+;(function(){try{
+const B=String.fromCharCode(92);
+const FORM=['C12H22O11','C6H12O6','C3H6O3','C2H5OH','Ca[(]OH[)]2','Mg[(]OH[)]2','H2SO4','H2CO3','CaCO3','H2O2','HCO3','NH4','NH3','CH4','H2O','CO2','CO3','SO4','SO2','NO3','NO2','N2O','PO4','O2','O3','N2','H2'].join('|');
+const SRC=[
+'(?<![A-Za-z])(?<b1>Ca|Mg|Fe|Cu|Zn)(?<b2>[0-9][+])(?![A-Za-z0-9+])',
+'(?<![A-Za-z])(?<b3>NH4|Na|K|H)(?<b4>[+])(?![A-Za-z0-9+])',
+'(?<![A-Za-z])(?<b5>HCO3|OH|Cl)(?<b6>[-])(?![A-Za-z0-9-])',
+'(?<![A-Za-z0-9])(?<a1>[0-9]*)(?<a2>'+FORM+')(?![A-Za-z0-9])',
+'(?<c1>[0-9])(?<c2>[ ]?)(?<c3>km|dm|cm|mm|m)(?<c4>[23])(?![A-Za-z0-9])',
+'(?<![A-Za-z0-9])(?<c5>km|dm|cm|mm)(?<c6>[23])(?![A-Za-z0-9])',
+'(?<![A-Za-z0-9])(?<d1>dm|cm|mm)(?<d2>[-][123])(?![0-9])',
+'(?<e1>[A-Za-z0-9)])'+B+'^(?<e2>[-]?[0-9]+)'
+].join('|');
+const RE=new RegExp(SRC,'g');
+const T=s=>document.createTextNode(s);
+const S=(tag,s)=>{const e=document.createElement(tag);e.textContent=s;return e};
+const MINUS=String.fromCharCode(8722);
+const fm=(f,fr)=>{f.split(/([0-9]+)/).forEach(p=>{if(!p)return;fr.append(/^[0-9]+$/.test(p)?S('sub',p):T(p))})};
+const doText=n=>{const s=n.nodeValue;if(!s||s.length<3)return;RE.lastIndex=0;if(!RE.test(s))return;RE.lastIndex=0;const fr=document.createDocumentFragment();let last=0,m;
+while((m=RE.exec(s))){if(m.index>last)fr.append(T(s.slice(last,m.index)));const g=m.groups;
+if(g.b1){fr.append(T(g.b1),S('sup',g.b2))}
+else if(g.b3){fm(g.b3,fr);fr.append(S('sup',g.b4))}
+else if(g.b5){fm(g.b5,fr);fr.append(S('sup',MINUS))}
+else if(g.a2){if(g.a1)fr.append(T(g.a1));fm(g.a2,fr)}
+else if(g.c1){fr.append(T(g.c1+g.c2+g.c3),S('sup',g.c4))}
+else if(g.c5){fr.append(T(g.c5),S('sup',g.c6))}
+else if(g.d1){fr.append(T(g.d1),S('sup',g.d2.replace('-',MINUS)))}
+else if(g.e1){fr.append(T(g.e1),S('sup',g.e2.replace('-',MINUS)))}
+last=RE.lastIndex}
+if(last<s.length)fr.append(T(s.slice(last)));n.replaceWith(fr)};
+const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:1,SUB:1,SUP:1,CODE:1,PRE:1,NOSCRIPT:1,CANVAS:1,TITLE:1};
+const run=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{for(let p=n.parentNode;p&&p!==document.body;p=p.parentNode){if(SKIP[p.nodeName]||p.isContentEditable)return NodeFilter.FILTER_REJECT}return NodeFilter.FILTER_ACCEPT}});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(doText)};
+let tm=null;const sched=()=>{if(tm)return;tm=setTimeout(()=>{tm=null;try{run()}catch(e){}},60)};
+new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true});sched();
+}catch(e){}})();
 </script></body></html>
