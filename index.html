@@ -368,10 +368,10 @@ async function openNoteViewer(url,title,fname){
       const pg=await pdf.getPage(p),b=pg.getViewport({scale:1}),sc=w/b.width,vp=pg.getViewport({scale:sc*dpr});
       const cv=el('canvas',{style:'display:block;margin:0 auto 10px;background:#fff;width:'+Math.round(vp.width/dpr)+'px;height:'+Math.round(vp.height/dpr)+'px;max-width:100%'});
       cv.width=vp.width;cv.height=vp.height;body.append(cv);
-      await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      try{await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}catch(er){body.append(el('p',{style:'color:#fff'},'Page '+p+' could not be drawn.'))}
     }
     return true;
-  }catch(e){close();return false}
+  }catch(e){body.replaceChildren(el('div',{style:'color:#fff;padding:24px;max-width:560px;margin:0 auto;text-align:left'},el('p',{},'This PDF could not be shown here. You can still save it with the Save PDF button, or open it in a new tab.'),el('p',{style:'font-size:12px;opacity:.7'},String((e&&e.message)||e)),el('button',{class:'btn sm',onclick:()=>window.open(url,'_blank')},'Open in a new tab')));return true}
 }
 async function openNoteFile(n){const {data,error}=await sb.storage.from('notes').createSignedUrl(n.path,600);if(error||!data){alert('Could not open the file.');return}if(await openNoteViewer(data.signedUrl,n.title))return;const w=window.open(data.signedUrl,'_blank');if(!w)location.href=data.signedUrl}
 async function tNotes(out,mode){await loadStageNames();
