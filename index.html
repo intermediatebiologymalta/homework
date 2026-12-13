@@ -77,6 +77,23 @@ const NOTICE="For Jason Aquilina's students only. Do not share your code or any 
 const lockMsg=e=>{const m=(e&&e.message)||"";return /blocked/i.test(m)?"Your access has been paused. Please contact Jason Aquilina.":/locked/i.test(m)?"Too many wrong attempts. Please wait 10 minutes and try again.":null};
 const SB_URL='https://esvgegiqocjntsoaypck.supabase.co', SB_KEY='sb_publishable_-uXGBdw4DopnP-J7IEhF3w_jnjtSROW';
 const sb=supabase.createClient(SB_URL,SB_KEY);
+;(function(){try{
+let box=null,tm=null;
+const toast=(msg,bad)=>{if(!document.body.classList.contains('lect'))return;
+if(!box){box=document.createElement('div');box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;transition:opacity .2s;opacity:0';document.body.appendChild(box)}
+box.textContent=msg;box.style.background=bad?'#c0392b':'#1f6f82';box.style.color='#fff';box.style.opacity='1';
+clearTimeout(tm);tm=setTimeout(()=>{box.style.opacity='0'},bad?3500:2000)};
+const orig=sb.from.bind(sb);
+sb.from=function(t){const q=orig(t);
+['update','insert','upsert','delete'].forEach(m=>{const o=q[m];if(typeof o!=='function')return;
+q[m]=function(){const a=arguments;const b=o.apply(this,a);
+const silent=t==='push_subs'||(t==='notes'&&m==='update'&&a[0]&&typeof a[0]==='object'&&Object.keys(a[0]).length===1&&('pages' in a[0]));
+if(silent||!b||typeof b.then!=='function')return b;
+const th=b.then.bind(b);
+b.then=function(res,rej){return th(r=>{try{if(r&&r.error)toast('Could not save',true);else if(r)toast('Saved ✓')}catch(e){}return res?res(r):r},rej)};
+return b}});
+return q};
+}catch(e){}})();
 const $app=document.getElementById('app'),$hdr=document.getElementById('hdr');
 const txt=c=>{c=String(c);if(c.indexOf('<<')<0)return document.createTextNode(c);const f=document.createDocumentFragment();c.split(/(<<.*?>>)/).forEach(p=>{if(!p)return;if(p.startsWith('<<')&&p.endsWith('>>')){const i=document.createElement('i');i.textContent=p.slice(2,-2);f.append(i)}else f.append(document.createTextNode(p))});return f};
 function el(t,a,...k){const e=document.createElement(t);for(const x in (a||{})){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);else if(x==='value')e.value=a[x];else if(a[x]!==false&&a[x]!=null)e.setAttribute(x,a[x]===true?'':a[x]);}
