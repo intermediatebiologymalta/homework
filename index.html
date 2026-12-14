@@ -491,7 +491,7 @@ async function tNAllocate(out){await loadStageNames();
   const draw=()=>{
     if(mode.value==='note'){const n=selN.value;store('nsel',n);const groups={};st.forEach(s=>(groups[s.grp||'No group']=groups[s.grp||'No group']||[]).push(s));
       body.replaceChildren(...Object.keys(groups).sort().map(g=>{const m=groups[g],ids=m.map(s=>s.id);
-        return el('div',{class:'card'},el('h2',{},g),el('div',{class:'bar'},el('button',{class:'btn sm',onclick:()=>set(ids,[n],true)},'Give to whole group'),el('button',{class:'btn ghost sm',onclick:()=>takeBack(ids,[n])},'Take back from whole group')),
+        return el('div',{class:'card'},el('h2',{},g),el('div',{class:'bar',style:'justify-content:flex-start;gap:8px'},el('button',{class:'btn sm',onclick:()=>set(ids,[n],true)},'Give to whole group'),el('button',{class:'btn ghost sm',onclick:()=>takeBack(ids,[n])},'Take back from whole group')),
           m.map(s=>{const cb=el('input',{type:'checkbox'});cb.checked=A.has(s.id+'|'+n);cb.addEventListener('change',()=>cb.checked?set([s.id],[n],true):takeBack([s.id],[n]));
             return el('div',{},el('label',{},cb,' ',s.name,A.get(s.id+'|'+n)?'  (opened)':''))}))}))}
     else{const s=selS.value;const allIds=nt.map(n=>n.id);
@@ -676,7 +676,7 @@ async function tAllocate(out){
     msg.className='small';msg.textContent='Saved';ids.forEach(i=>on?A.add(i+'|'+h):A.delete(i+'|'+h));draw()};
   const draw=()=>{const h=sel.value,groups={};st.forEach(s=>(groups[s.grp||'No group']=groups[s.grp||'No group']||[]).push(s));
     body.replaceChildren(...Object.keys(groups).sort().map(g=>{const m=groups[g],ids=m.map(s=>s.id);
-      return el('div',{class:'card'},el('h2',{},g),el('div',{class:'bar'},el('button',{class:'btn sm',onclick:()=>set(ids,true)},'Give to whole group'),el('button',{class:'btn ghost sm',onclick:()=>set(ids.filter(i=>!S.has(i+'|'+h)),false)},'Take back from whole group')),
+      return el('div',{class:'card'},el('h2',{},g),el('div',{class:'bar',style:'justify-content:flex-start;gap:8px'},el('button',{class:'btn sm',onclick:()=>set(ids,true)},'Give to whole group'),el('button',{class:'btn ghost sm',onclick:()=>set(ids.filter(i=>!S.has(i+'|'+h)),false)},'Take back from whole group')),
         m.map(s=>{const cb=el('input',{type:'checkbox'});cb.checked=A.has(s.id+'|'+h);const done=S.has(s.id+'|'+h);cb.disabled=done;cb.addEventListener('change',()=>set([s.id],cb.checked));
           return el('div',{},el('label',{},cb,' ',s.name,done?'  (submitted)':''))}))}))};
   sel.addEventListener('change',draw);
