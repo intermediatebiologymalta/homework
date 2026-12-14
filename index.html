@@ -70,6 +70,7 @@ body.lect .btn{background:#eef3f5;color:#6b5314;border:1px solid #c9b57a;border-
 .lnk[title^="Archive"]{font-size:20px!important;font-weight:700}
 .lnk[title^="Archive"]{-webkit-text-stroke:1.2px currentColor}
 .lnk[title^="Restore"]{font-size:20px!important;font-weight:700}
+.lnk[style*="16px"][title^="Remove"],.lnk[style*="16px"][title^="Delete"]{font-weight:700;-webkit-text-stroke:1px currentColor}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><img src="icon.svg" alt="" width="38" height="38"><span>Biology Lessons<small>MATSEC Intermediate</small></span></div><div id="hdr"></div></div></header>
 <main><div class="wrap" id="app"></div></main>
@@ -161,7 +162,7 @@ function icard(){
   return [el('div',{class:'card instcard noprint'},el('b',{},'Get the app'),el('p',{class:'small',style:'margin:6px 0 0'},'Put Biology Lessons on your home screen so it opens like an app.'),el('div',{class:'bar'},b,el('button',{class:'lnk',onclick:e=>{try{localStorage.setItem('hideinst','1')}catch(_){}e.target.closest('.instcard').remove();document.querySelectorAll('.instshow').forEach(n=>{n.style.display=''})}},'Hide this')),msg)];
 }
 function tHelp(out){
-  const g=(c,col)=>el('span',{style:'font-size:20px;display:inline-block;text-align:center'+(col?';color:'+col:'')+(c==='⬇'?';-webkit-text-stroke:1.2px currentColor':'↺↻'.includes(c)?';font-weight:700':'')},c);
+  const g=(c,col)=>el('span',{style:'font-size:20px;display:inline-block;text-align:center'+(col?';color:'+col:'')+(c==='✕'?';font-weight:700;-webkit-text-stroke:1px currentColor':c==='⬇'?';-webkit-text-stroke:1.2px currentColor':'↺↻'.includes(c)?';font-weight:700':'')},c);
   const pill=(s,l)=>el('span',{style:'display:inline-block;min-width:70px;text-align:center;padding:3px 8px;border-radius:4px;font-size:13px;'+s},l);
   const flip=el('span',{style:'font-size:20px;display:inline-block'},el('span',{style:'display:inline-block;transform:scaleX(-1)'},'✎'));
   const rows=[
