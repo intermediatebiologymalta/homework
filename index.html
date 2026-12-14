@@ -158,6 +158,36 @@ function icard(){
   const b=el('button',{class:'btn sm',onclick:async()=>{if(DIP){const p=DIP;DIP=null;try{p.prompt();await p.userChoice}catch(_){}msg.textContent='';return}msg.textContent=how}},'Install Biology Lessons on this device');
   return [el('div',{class:'card instcard noprint'},el('b',{},'Get the app'),el('p',{class:'small',style:'margin:6px 0 0'},'Put Biology Lessons on your home screen so it opens like an app.'),el('div',{class:'bar'},b,el('button',{class:'lnk',onclick:e=>{try{localStorage.setItem('hideinst','1')}catch(_){}e.target.closest('.instcard').remove();document.querySelectorAll('.instshow').forEach(n=>{n.style.display=''})}},'Hide this')),msg)];
 }
+function tHelp(out){
+  const g=(c,col)=>el('span',{style:'font-size:20px;display:inline-block;text-align:center'+(col?';color:'+col:'')},c);
+  const pill=(s,l)=>el('span',{style:'display:inline-block;min-width:70px;text-align:center;padding:3px 8px;border-radius:4px;font-size:13px;'+s},l);
+  const flip=el('span',{style:'font-size:20px;display:inline-block'},el('span',{style:'display:inline-block;transform:scaleX(-1)'},'✎'));
+  const rows=[
+    [flip,'Rename','Change the name of a student, homework, note or group.'],
+    [g('▲ ▼'),'Move up or down','Change the order of a list. On the Files tab, ▼ and ▲ show or hide the details of a finished item.'],
+    [g('⬇'),'Archive','Hide it from students and from the lists, but keep all marks and work. Bring it back with ↺ under the Archived tab.'],
+    [g('↺'),'Restore','Bring an archived student, homework or note back.'],
+    [g('✕','var(--bad)'),'Delete or remove','Permanent, and it cannot be undone. A homework that students have submitted cannot be deleted: archive it instead.'],
+    [g('⊘'),'Block or unblock a student','A blocked student cannot sign in. Their work is kept.'],
+    [g('➜'),'Allocate','In the Homework overview, opens Allocate for that homework so you can give it to students.'],
+    [g('↻'),'Refresh','Reload the latest data. The time next to it shows when the page was last refreshed.'],
+    [pill('background:#8fd19e;color:#0f3d1a','✓ marked'),'Marked','Marks have been released to the student.'],
+    [pill('background:#f2c230;color:#4a3600;font-weight:600','✓ in'),'Submitted','The student has submitted it. Waiting for you to mark it.'],
+    [pill('background:#f9c6d8;color:#5a1030','started'),'Started','The student has saved a draft but has not submitted yet.'],
+    [pill('border:1px solid rgba(127,127,127,.55)','to do'),'To do','Given to the student, not started yet.'],
+    [pill('border:1px solid var(--line);opacity:.5','–'),'Not given','This homework has not been given to this student.'],
+    [kbadge('auto'),'Auto','The app marks every question by itself. Nothing for you to mark.'],
+    [kbadge('mixed'),'Mixed','The app marks some questions and you mark the rest.'],
+    [kbadge('lecturer'),'Lecturer','Every question needs your marking (written answers or uploaded files).'],
+    [pill('background:#1f6f82;color:#fff;font-weight:600','Saved ✓'),'Saved message','A small message at the bottom of the screen after a change is saved. A red "Could not save" means the change did not go through.'],
+    [g('+'),'Plus after Total pages','In the Notes library, some page counts are still loading. The total is complete when the plus disappears.']
+  ];
+  out.append(el('div',{class:'card'},el('h2',{},'Key to the icons and labels'),el('p',{class:'small'},'What each icon and label means across the lecturer pages.'),
+    el('div',{style:'margin-top:8px'},rows.map(r=>el('div',{style:'display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)'},el('div',{style:'flex:0 0 84px;text-align:center'},r[0]),el('div',{},el('div',{style:'font-weight:600'},r[1]),el('div',{class:'small'},r[2])))))));
+  const m=el('div',{class:'small',style:'margin-top:8px'});
+  out.append(el('div',{class:'card'},el('h2',{},'Get the app'),el('p',{class:'small'},'Put Biology Lessons on your home screen so it opens like an app. If you hid the Get the app card on the Homework overview, you can bring it back here.'),
+    el('div',{class:'bar'},el('button',{class:'btn ghost sm',onclick:()=>{try{localStorage.removeItem('hideinst')}catch(_){}m.textContent='Done. The Get the app card will show on the Homework overview.'}},'Show the Get the app - install option again')),m));
+}
 function instHidden(){try{return localStorage.getItem('hideinst')==='1'}catch(_){return false}}
 function instLink(){const b=el('button',{class:'lnk',onclick:()=>{try{localStorage.removeItem('hideinst')}catch(_){}if(tab==='overview')renderTeacher();else b.textContent='Done. The Get the app card will show on Homework overview.'}},'Show the Get the app - install option again');return el('p',{class:'small noprint instshow',style:'margin-top:16px;'+(instHidden()?'':'display:none')},b)}
 let CODE=null,ME=null;
@@ -507,10 +537,10 @@ function orderStudents(a){return (a||[]).slice().sort((x,y)=>{const gx=gkey(x.gr
 function hwStage(y){return y===4?'Psychology':'Stage '+y}
 function renderTeacher(){document.body.classList.add('lect');
   const GRP={overview:['overview','noverview'],students:['slibrary','sadd','sarchived'],homework:['hlibrary','view','allocate','marking','harchived'],notes:['nlibrary','notes','nallocate','narchived']},LBL={hlibrary:'Homework library',view:'View homework',harchived:'Archived homework',narchived:'Archived notes',allocate:'Allocate homework',marking:'Marking',notes:'Add notes',nlibrary:'Notes library',nallocate:'Allocate notes',overview:'Homework overview',noverview:'Notes overview',slibrary:'Students library',sadd:'Add students',sarchived:'Archived students'},grp=(tab==='students'&&(tab='slibrary'),Object.keys(GRP)).find(g=>GRP[g].includes(tab));
-  const t=el('div',{class:'tabs'},[['g:overview','Overview'],['g:students','Students'],['g:homework','Homework'],['g:notes','Notes'],['pics','Files'],['backup','Backup']].map(k=>{const isG=k[0].startsWith('g:');const on=isG?grp===k[0].slice(2):(!grp&&tab===k[0]);return el('button',{'aria-pressed':on?'true':'false',class:(isG&&on)?'open':'',onclick:()=>{if(isG){const g=k[0].slice(2);tab=g==='overview'?'overview':(GRP[g].includes(store('lg_'+g))?store('lg_'+g):GRP[g][0])}else tab=k[0];renderTeacher()}},k[1])}));
+  const t=el('div',{class:'tabs'},[['g:overview','Overview'],['g:students','Students'],['g:homework','Homework'],['g:notes','Notes'],['pics','Files'],['backup','Backup'],['help','Help']].map(k=>{const isG=k[0].startsWith('g:');const on=isG?grp===k[0].slice(2):(!grp&&tab===k[0]);return el('button',{'aria-pressed':on?'true':'false',class:(isG&&on)?'open':'',onclick:()=>{if(isG){const g=k[0].slice(2);tab=g==='overview'?'overview':(GRP[g].includes(store('lg_'+g))?store('lg_'+g):GRP[g][0])}else tab=k[0];renderTeacher()}},k[1])}));
   const sub=grp?el('div',{class:'tabs sub'},el('span',{class:'lbl'},({homework:'Homework',notes:'Notes',overview:'Overview',students:'Students'}[grp])+' ▸'),GRP[grp].map(k=>el('button',{'aria-pressed':tab===k?'true':'false',style:'padding:5px 12px;font-size:13.5px',onclick:()=>{tab=k;store('lg_'+grp,k);renderTeacher()}},LBL[k]))):null;
-  const out=el('div',{});t.append(el('button',{class:'btn ghost sm',style:'margin-left:auto',onclick:renderTeacher},'↻ Refresh'),el('span',{class:'small',style:'align-self:center'},'Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));show(el('h1',{},'Lecturer: Hi Jason!'),t,...(sub?[sub]:[]),...(tab==='overview'?icard():[]),out,...(grp==='overview'?[instLink()]:[]));{const ob=t.querySelector('button.open');if(ob)t.scrollLeft=Math.max(0,ob.offsetLeft-12)};
-  ({overview:tOverview,students:tStudents,slibrary:tStudents,sadd:tStudents,sarchived:tStudents,hlibrary:tHLibrary,harchived:tHArchived,view:tView,allocate:tAllocate,marking:tMarking,pics:tPics,notes:o=>tNotes(o,'add'),nlibrary:o=>tNotes(o,'lib'),nallocate:tNAllocate,noverview:tNOverview,narchived:tNArchived,backup:tBackup})[tab](out);
+  const out=el('div',{});t.append(el('button',{class:'btn ghost sm',style:'margin-left:auto',onclick:renderTeacher},'↻ Refresh'),el('span',{class:'small',style:'align-self:center'},'Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));show(el('h1',{},'Lecturer: Hi Jason!'),t,...(sub?[sub]:[]),...(tab==='overview'?icard():[]),out);{const ob=t.querySelector('button.open');if(ob)t.scrollLeft=Math.max(0,ob.offsetLeft-12)};
+  ({overview:tOverview,students:tStudents,slibrary:tStudents,sadd:tStudents,sarchived:tStudents,hlibrary:tHLibrary,harchived:tHArchived,view:tView,allocate:tAllocate,marking:tMarking,pics:tPics,notes:o=>tNotes(o,'add'),nlibrary:o=>tNotes(o,'lib'),nallocate:tNAllocate,noverview:tNOverview,narchived:tNArchived,backup:tBackup,help:tHelp})[tab](out);
   if(FOCUS){const f=FOCUS;let n=0;const iv=setInterval(()=>{const q=f.pid?'[data-pid="'+f.pid+'"]':'[data-sid="'+f.sid+'"]';const node=document.querySelector(q);if(node){clearInterval(iv);FOCUS=null;if(node.style.display==='none'){const b=node.previousElementSibling&&node.previousElementSibling.querySelector('button');if(b)b.click()}node.scrollIntoView({block:'start'});node.style.outline='3px solid #f5b400';node.style.outlineOffset='2px';setTimeout(()=>{node.style.outline=''},4000)}else if(++n>25){clearInterval(iv);FOCUS=null}},200)}
 }
 function ordHW(a){const K=x=>x==null?1e9:x;return (a||[]).filter(h=>!h.archived).sort((x,y)=>K(x.grp)-K(y.grp)||K(x.sort)-K(y.sort)||String(x.id).localeCompare(String(y.id),undefined,{numeric:true}))}
