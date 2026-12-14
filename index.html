@@ -168,7 +168,7 @@ function tHelp(out){
     [flip,'Rename','Change the name of a student, homework, note or group.'],
     [g('▲ ▼'),'Move up or down','Change the order of a list. On the Files tab, ▼ and ▲ show or hide the details of a finished item.'],
     [g(archIc()),'Archive','Hide it from students and from the lists, but keep all marks and work. Bring it back with ↺ under the Archived tab.'],
-    [g('↺'),'Restore','Bring an archived student, homework or note back.'],
+    [g(restIc()),'Restore','Bring an archived student, homework or note back.'],
     [g('✕','var(--bad)'),'Delete or remove','Permanent, and it cannot be undone. A homework that students have submitted cannot be deleted: archive it instead.'],
     [g('⊘'),'Block or unblock a student','A blocked student cannot sign in. Their work is kept.'],
     [g('➜'),'Allocate','In the Homework overview, opens Allocate for that homework so you can give it to students.'],
@@ -597,7 +597,7 @@ async function tHArchived(out){await loadStageNames();
   out.append(el('div',{class:'card tw'},el('h2',{},'Archived homework'),el('p',{class:'small'},'Kept with all marks. Students cannot see these, and they do not appear in Allocate homework or the Overview. Press the ↺ button to bring one back.'),
     el('table',{},el('tr',{},el('th',{},'Homework'),el('th',{},'Group'),el('th',{},'Submitted'),el('th',{},'')),
       h0.map(h=>el('tr',{},el('td',{},h.id+': '+h.title),el('td',{class:'small'},h.grp==null?'No group':sname(h.grp)),el('td',{class:'small'},String(nS[h.id]||0)),
-        el('td',{style:'text-align:right;white-space:nowrap'},el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Restore this homework',onclick:()=>restore(h)},'↺'),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Delete this homework permanently',onclick:()=>del(h)},'✕')))))));
+        el('td',{style:'text-align:right;white-space:nowrap'},el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Restore this homework',onclick:()=>restore(h)},restIc()),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Delete this homework permanently',onclick:()=>del(h)},'✕')))))));
 }
 async function tNArchived(out){await loadStageNames();
   const [{data:nt,error},{data:na}]=await Promise.all([sb.from('notes').select('*').eq('archived',true).order('stage').order('sort'),sb.from('note_assignments').select('note_id')]);
@@ -609,7 +609,7 @@ async function tNArchived(out){await loadStageNames();
   out.append(el('div',{class:'card tw'},el('h2',{},'Archived notes'),el('p',{class:'small'},'Hidden from students and from Allocate notes and the Notes overview, but they remember who they were given to. Press the ↺ button to bring one back.'),
     el('table',{},el('tr',{},el('th',{},'Title'),el('th',{},'Group'),el('th',{},'Given to'),el('th',{},'')),
       nt.map(n=>el('tr',{},el('td',{},el('span',{style:'cursor:pointer;text-decoration:underline',title:'Open this note',onclick:()=>openNoteFile(n)},n.title)),el('td',{class:'small'},sname(n.stage)),el('td',{class:'small'},(cnt[n.id]||0)+' student'+((cnt[n.id]||0)===1?'':'s')),
-        el('td',{style:'text-align:right;white-space:nowrap'},el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Restore this note',onclick:()=>restore(n)},'↺'),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Delete this note permanently',onclick:()=>del(n)},'✕')))))));
+        el('td',{style:'text-align:right;white-space:nowrap'},el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Restore this note',onclick:()=>restore(n)},restIc()),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Delete this note permanently',onclick:()=>del(n)},'✕')))))));
 }
 async function tView(out){
   let {data:hw}=await sb.from('homework').select('id,title,year,spec,archived,sort,grp').order('id'); hw=ordHW(hw);
@@ -647,7 +647,7 @@ async function tOverview(out){await loadGroupSort();
 }
 async function tStudents(out){await loadGroupSort();
   const [{data:st0},{data:gr}]=await Promise.all([sb.from('students').select('*').order('name'),sb.from('groups').select('name').order('name')]);
-  const st=st0.filter(s=>!s.archived),arc=st0.filter(s=>s.archived);const arcCard=arc.length?el('div',{class:'card tw'},el('h2',{},'Archived students'),el('p',{class:'small'},'Kept with all their work. They cannot sign in, and do not appear in the Overview or Allocate. Press the \u21BA button to bring one back.'),el('table',{class:'ctbl'},el('tr',{},el('th',{},'Name'),el('th',{},'Group'),el('th',{},'')),arc.map(s=>el('tr',{},el('td',{},s.name),el('td',{},s.grp||'-'),el('td',{},el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Restore this student',onclick:async()=>{const {error}=await sb.from('students').update({archived:false,blocked:false}).eq('id',s.id);error?alert('Could not restore: '+error.message):renderTeacher()}},'\u21BA'),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Remove this student permanently',onclick:async()=>{if(confirm('Permanently remove '+s.name+' and all their work? This cannot be undone.')){await sb.from('students').delete().eq('id',s.id);renderTeacher()}}},'\u2715')))))):el('div');
+  const st=st0.filter(s=>!s.archived),arc=st0.filter(s=>s.archived);const arcCard=arc.length?el('div',{class:'card tw'},el('h2',{},'Archived students'),el('p',{class:'small'},'Kept with all their work. They cannot sign in, and do not appear in the Overview or Allocate. Press the \u21BA button to bring one back.'),el('table',{class:'ctbl'},el('tr',{},el('th',{},'Name'),el('th',{},'Group'),el('th',{},'')),arc.map(s=>el('tr',{},el('td',{},s.name),el('td',{},s.grp||'-'),el('td',{},el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Restore this student',onclick:async()=>{const {error}=await sb.from('students').update({archived:false,blocked:false}).eq('id',s.id);error?alert('Could not restore: '+error.message):renderTeacher()}},restIc()),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Remove this student permanently',onclick:async()=>{if(confirm('Permanently remove '+s.name+' and all their work? This cannot be undone.')){await sb.from('students').delete().eq('id',s.id);renderTeacher()}}},'\u2715')))))):el('div');
   const names=gr.map(g=>g.name);st.forEach(s=>{if(s.grp&&!names.includes(s.grp))names.push(s.grp)});names.sort((a,b)=>gkey(a)-gkey(b)||a.localeCompare(b));
   const gsel=(val,onch)=>{const s=el('select',{},el('option',{value:''},'No group'),names.map(n=>el('option',{value:n},n)));s.value=val||'';if(onch)s.addEventListener('change',()=>onch(s));return s};
   const gmsg=el('div'),msg=el('div');
@@ -694,6 +694,7 @@ function commentTools(ta,onchange){
   p.addEventListener('change',()=>{const x=SNIPS.find(s=>String(s.id)===p.value);if(!x)return;ta.value=(ta.value.trim()?ta.value.trimEnd()+' ':'')+x.text;onchange(ta.value);p.value=''});
   const note=el('span',{class:'small'});const sv=el('button',{class:'btn ghost sm',onclick:async()=>{note.textContent='Saving...';const st=await saveSnippet(ta.value);note.textContent={empty:'Type a comment first.',dup:'Already in your saved list.',saved:'Saved. It is now in the dropdown list.',error:'Could not save. Please try again.'}[st]}},'Save this as a reusable comment');
   return el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center'},p,sv,note)}
+function restIc(){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.2A5.5 5.5 0 1 1 5.2 11.5"/><path d="M4 3v4.4h4.4"/><path d="M3 17.5h14"/></svg>';return s}
 function archIc(){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.5v10M5.5 7.5l4.5 4.5 4.5-4.5M3 17h14"/></svg>';return s}
 function snippetManager(){
   const box=el('details',{class:'card'},el('summary',{style:'cursor:pointer;font-weight:600'},'Saved comments'));
