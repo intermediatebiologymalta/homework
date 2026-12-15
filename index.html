@@ -70,6 +70,13 @@ body.lect .btn{background:#eef3f5;color:#6b5314;border:1px solid #c9b57a;border-
 .lnk[title^="Archive"]{font-size:20px!important;font-weight:700}
 .lnk[title^="Archive"]{-webkit-text-stroke:1.2px currentColor}
 .lnk[title^="Restore"]{font-size:20px!important;font-weight:700}
+.chev{display:inline-block;width:20px;color:#d9b86a;font-weight:700;transition:transform .12s}
+.ent.open .chev{transform:rotate(90deg)}
+body.lect .ent{margin-top:14px;border-left:4px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+body.lect .ent.open{border-left-color:#d9b86a}
+body.lect .ent>.entbar{margin-top:0!important;border:0!important;border-radius:0!important;padding:10px 14px!important;background:rgba(127,127,127,.14)}
+body.lect .ent.open>.entbar{border-bottom:1px solid var(--line)!important}
+body.lect .ent>.card{margin-top:0;border:0;border-radius:0}
 .lnk[style*="16px"][title^="Rename"],.lnk[style*="16px"][title^="Edit"]{font-size:21px!important}
 .lnk[style*="16px"][title^="Remove"],.lnk[style*="16px"][title^="Delete"]{font-weight:700;-webkit-text-stroke:1px currentColor}
 </style></head><body>
@@ -715,7 +722,7 @@ async function tMarking(out){
     list.replaceChildren();PICKERS=[];if(!sub||!sub.length)return list.append(el('div',{class:'card'},'No submissions yet. Work will appear here as soon as students hand it in.'));
     const relAll=el('button',{class:'btn',onclick:async()=>{const NL=String.fromCharCode(10);const bad=sub.map(x=>{const u=unmarked(h,x.manual_marks);return u.length?((st.find(y=>y.id===x.student_id)||{}).name||'(removed)')+': '+u.length+' question(s) with no mark':null}).filter(Boolean);if(bad.length&&!confirm('Some students have questions with no mark saved:'+NL+NL+bad.join(NL)+NL+NL+'They will count as 0. Release marks for everyone anyway? (Marks typed but not yet saved are not included.)'))return;for(const x of sub){const sim=await ensureStudentImgs(h,x);await sb.from('submissions').update({released:true,student_imgs:sim}).eq('id',x.id)}load()}},'Release marks for all');
     list.append(el('div',{class:'bar'},el('span',{class:'meta'},sub.length+' submitted'),relAll));
-    [...sub.filter(s=>!s.released),...sub.filter(s=>s.released)].forEach(s=>{const stu=st.find(x=>x.id===s.student_id);const mc=markCard(h,s,stu,load);mc.setAttribute('data-sid',s.student_id);if(s.released){mc.style.display='none';const tg=el('button',{class:'btn ghost sm',onclick:()=>{const o=mc.style.display==='none';mc.style.display=o?'block':'none';tg.textContent=o?'Hide details':'Show details'}},'Show details');list.append(el('div',{style:SUM},el('span',{},((stu||{}).name||'(removed)')+'  ',el('span',{class:'pill done'},'Marked and sent to student'),' ',el('span',{style:'margin-left:8px;white-space:nowrap'},starsEl(sumObj(s.auto_marks)+sumObj(s.manual_marks),maxMarks(h.spec),20),el('span',{class:'small',style:'margin-left:6px'},fmt(sumObj(s.auto_marks)+sumObj(s.manual_marks))+' / '+maxMarks(h.spec)))),tg),mc)}else list.append(mc)})};
+    [...sub.filter(s=>!s.released),...sub.filter(s=>s.released)].forEach(s=>{const stu=st.find(x=>x.id===s.student_id);const mc=markCard(h,s,stu,load);mc.setAttribute('data-sid',s.student_id);if(s.released){mc.style.display='none';const tg=el('button',{class:'btn ghost sm',onclick:()=>{const o=mc.style.display==='none';mc.style.display=o?'block':'none';tg.textContent=o?'Hide details':'Show details';ent.classList.toggle('open',o)}},'Show details');const bar=el('div',{style:SUM,class:'entbar'},el('span',{},el('span',{class:'chev'},'❯'),((stu||{}).name||'(removed)')+'  ',el('span',{class:'pill done'},'Marked and sent to student'),' ',el('span',{style:'margin-left:8px;white-space:nowrap'},starsEl(sumObj(s.auto_marks)+sumObj(s.manual_marks),maxMarks(h.spec),20),el('span',{class:'small',style:'margin-left:6px'},fmt(sumObj(s.auto_marks)+sumObj(s.manual_marks))+' / '+maxMarks(h.spec)))),tg);const ent=el('div',{class:'ent'},bar,mc);list.append(ent)}else list.append(mc)})};
   sel.onchange=load;if(hw.length)load();
 }
 function unmarked(h,marks){const out=[];h.spec.sections.forEach(sec=>sec.items.forEach(it=>{if((it.type==='text'||it.type==='upload')&&(marks||{})[it.id]===undefined)out.push(sec.title.split(' (')[0]+': '+it.label.slice(0,45)+(it.label.length>45?'...':''))}));return out}
