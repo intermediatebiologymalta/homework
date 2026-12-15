@@ -77,6 +77,10 @@ body.lect .ent.open{border-left-color:#d9b86a}
 body.lect .ent>.entbar{margin-top:0!important;border:0!important;border-radius:0!important;padding:10px 14px!important;background:rgba(127,127,127,.14)}
 body.lect .ent.open>.entbar{border-bottom:1px solid var(--line)!important}
 body.lect .ent>.card{margin-top:0;border:0;border-radius:0}
+body.lect .mstats{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:rgba(127,127,127,.1);border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+body.lect .mstats:empty{display:none}
+body.lect .mstats b{color:var(--fg);font-weight:600}
+body.lect .mstats .avg b{color:#d9b86a}
 .lnk[style*="16px"][title^="Rename"],.lnk[style*="16px"][title^="Edit"]{font-size:21px!important}
 .lnk[style*="16px"][title^="Remove"],.lnk[style*="16px"][title^="Delete"]{font-weight:700;-webkit-text-stroke:1px currentColor}
 </style></head><body>
@@ -716,10 +720,11 @@ async function tMarking(out){
   const {data:hw}=await sb.from('homework').select('id,title,spec,key').order('id');const {data:sn}=await sb.from('comment_snippets').select('id,text').order('text');SNIPS=sn||[];
   const sel=el('select',{},hw.map(h=>el('option',{value:h.id},h.id+' '+h.title)));
   if(FOCUS&&FOCUS.hw&&hw.some(h=>h.id===FOCUS.hw))sel.value=FOCUS.hw;
-  const list=el('div',{});out.append(el('div',{class:'card'},sel),snippetManager(),list);
+  const list=el('div',{});const statsEl=el('div',{class:'mstats'});const drawStats=(h,sub)=>{const rel=sub.filter(x=>x.released);const mx=maxMarks(h.spec);const tots=rel.map(x=>sumObj(x.auto_marks)+sumObj(x.manual_marks));const kids=[el('span',{},el('b',{},String(sub.length)),' submitted'),el('span',{},el('b',{},String(rel.length)),' marked and sent')];if(tots.length&&mx>0){const avg=tots.reduce((a,b)=>a+b,0)/tots.length;kids.push(el('span',{class:'avg'},'Average ',el('b',{},fmt(Math.round(avg*10)/10)+' / '+mx),' ('+Math.round(avg/mx*100)+'%)'),el('span',{},'Highest ',el('b',{},fmt(Math.max(...tots)))),el('span',{},'Lowest ',el('b',{},fmt(Math.min(...tots)))))}else kids.push(el('span',{},'Average: not available yet'));statsEl.replaceChildren(...kids)};
+  out.append(el('div',{class:'card'},sel),statsEl,snippetManager(),list);
   const load=async()=>{const h=hw.find(x=>x.id===sel.value);
     const [{data:sub},{data:st}]=await Promise.all([sb.from('submissions').select('*').eq('homework_id',h.id).order('submitted_at'),sb.from('students').select('id,name')]);
-    list.replaceChildren();PICKERS=[];if(!sub||!sub.length)return list.append(el('div',{class:'card'},'No submissions yet. Work will appear here as soon as students hand it in.'));
+    list.replaceChildren();PICKERS=[];drawStats(h,sub||[]);if(!sub||!sub.length)return list.append(el('div',{class:'card'},'No submissions yet. Work will appear here as soon as students hand it in.'));
     const relAll=el('button',{class:'btn',onclick:async()=>{const NL=String.fromCharCode(10);const bad=sub.map(x=>{const u=unmarked(h,x.manual_marks);return u.length?((st.find(y=>y.id===x.student_id)||{}).name||'(removed)')+': '+u.length+' question(s) with no mark':null}).filter(Boolean);if(bad.length&&!confirm('Some students have questions with no mark saved:'+NL+NL+bad.join(NL)+NL+NL+'They will count as 0. Release marks for everyone anyway? (Marks typed but not yet saved are not included.)'))return;for(const x of sub){const sim=await ensureStudentImgs(h,x);await sb.from('submissions').update({released:true,student_imgs:sim}).eq('id',x.id)}load()}},'Release marks for all');
     list.append(el('div',{class:'bar'},el('span',{class:'meta'},sub.length+' submitted'),relAll));
     [...sub.filter(s=>!s.released),...sub.filter(s=>s.released).sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at))].forEach(s=>{const stu=st.find(x=>x.id===s.student_id);const mc=markCard(h,s,stu,load);mc.setAttribute('data-sid',s.student_id);if(s.released){mc.style.display='none';const tg=el('button',{class:'btn ghost sm',onclick:()=>{const o=mc.style.display==='none';mc.style.display=o?'block':'none';tg.textContent=o?'Hide details':'Show details';ent.classList.toggle('open',o)}},'Show details');const bar=el('div',{style:SUM,class:'entbar'},el('span',{},el('span',{class:'chev'},'❯'),((stu||{}).name||'(removed)')+'  ',el('span',{class:'pill done'},'Marked and sent to student'),' ',el('span',{style:'margin-left:8px;white-space:nowrap'},starsEl(sumObj(s.auto_marks)+sumObj(s.manual_marks),maxMarks(h.spec),20),el('span',{class:'small',style:'margin-left:6px'},fmt(sumObj(s.auto_marks)+sumObj(s.manual_marks))+' / '+maxMarks(h.spec)))),tg);const ent=el('div',{class:'ent'},bar,mc);list.append(ent)}else list.append(mc)})};
