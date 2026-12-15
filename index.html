@@ -286,12 +286,12 @@ function openHw(h){
   });
 }
 function clozeParts(sec,mk){return sec.para.split(/\{(\w+)\}/).map((t,i)=>i%2?mk(t):t)}
-function renderForm(hw){
+function renderForm(hw,PV){
   const ans=JSON.parse(JSON.stringify(hw.draft||{}));
   const body=[el('h1',{},'Homework '+hw.id.replace('HW','')+': '+hw.title),el('p',{class:'meta'},'One attempt only. '+maxMarks(hw.spec)+' marks in total. The yellow areas show where you need to answer. You can press "Save and finish later" and come back to carry on. Your answers also save automatically as you work.')];
   const stat=el('div',{class:'small',style:'margin-top:10px'},hw.draft?'Your saved answers have been restored.':'');
   let dirty=false,timer=null,busy=false;
-  const save=async manual=>{if(busy)return false;if(!dirty&&!manual)return true;busy=true;stat.className='small';stat.textContent='Saving...';
+  const save=async manual=>{if(PV)return true;if(busy)return false;if(!dirty&&!manual)return true;busy=true;stat.className='small';stat.textContent='Saving...';
     const {data:sd,error}=await sb.rpc('save_draft',{p_code:CODE,p_hw:hw.id,p_answers:ans});busy=false;
     if(error||(sd&&sd.ok===false)){stat.className='err';stat.textContent='Could not save. Please check your connection and try again.';return false}
     dirty=false;stat.className='small';stat.textContent='Draft saved at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return true};
@@ -326,6 +326,7 @@ function renderForm(hw){
   const msg=el('div');
   const btn=el('button',{class:'btn',onclick:()=>confirmSubmit()},'Submit homework');
   const sv=el('button',{class:'btn ghost',onclick:async()=>{clearTimeout(timer);const ok=await save(true);if(ok)show(el('h1',{},'Draft saved'),el('div',{class:'ok-msg'},'Your answers are saved. You can come back at any time and carry on from where you stopped. It has NOT been submitted yet.'),el('div',{class:'bar'},el('button',{class:'btn',onclick:studentHome},'Back to my homework')))}},'Save and finish later');
+  if(PV){PV(body);return}
   body.push(el('div',{class:'bar'},el('button',{class:'btn ghost',onclick:async()=>{clearTimeout(timer);if(dirty)await save(false);studentHome()}},'Back'),el('div',{},sv,' ',btn)),stat,msg,helpPanel());
   show(body);
   function confirmSubmit(){
@@ -636,19 +637,11 @@ async function tView(out){
   const gchk=el('input',{type:'checkbox'});const view=el('div',{});
   const draw=async()=>{store('viewhw',pick.value);const h=hw.find(x=>x.id===pick.value);if(!h)return;const gm=gchk.checked?await getGuides(h.id):{};
     const G=id=>{const g=gm[id];if(!g)return gchk.checked?el('div',{class:'small'},'(no marker guide)'):null;return el('div',{class:'guide'},el('div',{class:'small'},"Marker's guide"),el('ul',{},(g.look||[]).map(x=>el('li',{},x.p+'  ('+fmt(x.m)+(x.m==1?' mark)':' marks)')))),el('div',{class:'small'},'Model answer'),el('div',{class:'gm'},g.model||''),g.mistakes?el('div',{class:'small'},'Watch out for'):null,g.mistakes?el('div',{class:'gm'},g.mistakes):null,g.ref?el('div',{class:'small'},'Textbook: '+g.ref):null)};
-    const body=[el('h2',{},'Homework '+h.id.replace('HW','')+': '+h.title),el('p',{class:'meta'},maxMarks(h.spec)+' marks in total. This is a preview: nothing here can be answered or saved.')];
-    h.spec.sections.forEach(sec=>{
-      const c=el('div',{class:'card ask'},el('div',{class:'qhead'},el('span',{class:'qlabel'},sec.title),sec.marks?el('span',{class:'marks'},sec.marks):null),sec.help?el('p',{class:'src'},sec.help):null,examBox(sec),...figs(sec));
-      if(sec.para){const bank=sec.items[0].options;c.append(el('p',{class:'small'},'Word bank: '+bank.join(', ')+'. Each correct answer is worth '+sec.items[0].marks+' mark(s).'),el('p',{class:'cloze'},clozeParts(sec,id=>el('b',{},'[ '+id+' ]'))));sec.items.forEach(it=>{const g=G(it.id);if(g)c.append(el('div',{class:'small'},'Blank '+it.id+':'),g)});body.push(c);return}
-      if(sec.tbl){const T=sec.tbl;c.append(el('div',{class:'tw'},el('table',{class:'gridt'},el('tr',{},T.cols.map(h=>el('th',{},h))),T.rows.map(r=>el('tr',{},el('td',{style:'text-align:left;font-weight:700'},r.h),r.cells.map(ce=>ce.id?el('td',{},el('select',{disabled:true},el('option',{},'Choose...'))):ce.x?el('td',{style:'background:linear-gradient(to top right,transparent calc(50% - 1px),#555,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),#555,transparent calc(50% + 1px))'}):el('td',{style:'font-style:italic;font-weight:600'},ce.t)))))),...(T.foot?[el('p',{class:'small'},T.foot)]:[]));sec.items.forEach(it=>{const g=G(it.id);if(g)c.append(el('div',{class:'small'},it.label+':'),g)});body.push(c);return}
-      if(sec.grid){const opts=sec.items[0].options;c.append(el('div',{class:'tw'},el('table',{class:'gridt'},el('tr',{},el('th',{},''),opts.map(o=>el('th',{},o))),sec.items.map(it=>el('tr',{},el('td',{},it.label),opts.map(()=>el('td',{},'\u25CB')))))));sec.items.forEach(it=>{const g=G(it.id);if(g)c.append(el('div',{class:'small'},it.label),g)});body.push(c);return}
-      sec.items.forEach(it=>{const box=el('div',{class:'item'},el('div',{class:'lab'},it.label,it.marks?el('span',{class:'marks'},'  ['+it.marks+(it.marks===1?' mark':' marks')+']'):null));
-        if(it.options)box.append(el('div',{class:'small'},(it.type==='multi'?'Tick all that apply: ':'Choose one: ')+it.options.join(' | ')));
-        else if(it.type==='upload')box.append(el('div',{class:'small'},'(Student uploads a photo here)'));
-        else if(it.table)box.append(el('div',{class:'tw'},el('table',{class:'tbl'},el('tr',{},it.table.cols.map(c=>el('th',{},c))),Array.from({length:(it.table.fixed||[]).length||it.table.rows||3},(_,r)=>el('tr',{},it.table.cols.map((_,c)=>(it.table.fixed&&c===0)?el('td',{style:'text-align:left;font-weight:600'},it.table.fixed[r]):el('td',{},'\u00a0')))))))
-        else box.append(el('div',{class:'small'},'(Student types an answer here)'));
-        const g=G(it.id);if(g)box.append(g);c.append(box)});
-      body.push(c)});
+    const body=[el('h2',{},'Homework '+h.id.replace('HW','')+': '+h.title),el('p',{class:'meta'},maxMarks(h.spec)+' marks in total. This is a preview of what students see. Nothing you choose or type here is saved, nothing can be handed in, and photo uploads are switched off.')];
+    renderForm({id:h.id,title:h.title,spec:h.spec,draft:null},nodes=>{const cards=nodes.slice(2);
+      cards.forEach(cd=>cd.querySelectorAll('input[type=file]').forEach(i=>{i.disabled=true}));
+      h.spec.sections.forEach((sec,i)=>{const cd=cards[i];if(!cd)return;(sec.items||[]).forEach(it=>{const g=G(it.id);if(g)cd.append(el('div',{class:'small',style:'margin-top:10px'},'Marker\'s guide: '+it.label),g)})});
+      body.push(...cards)});
     view.replaceChildren(...body)};
   pick.onchange=draw;gchk.onchange=draw;
   out.append(el('div',{class:'card'},el('label',{class:'small'},'Choose a homework to view'),pick,el('label',{style:'display:block;margin-top:8px'},gchk,' Show marker\'s guides (only you see these)')),view);draw();
