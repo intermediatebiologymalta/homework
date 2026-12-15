@@ -83,6 +83,21 @@ body.lect .mstats b{color:var(--fg);font-weight:600}
 body.lect .mstats .avg b{color:#d9b86a}
 .lnk[style*="16px"][title^="Rename"],.lnk[style*="16px"][title^="Edit"]{font-size:21px!important}
 .lnk[style*="16px"][title^="Remove"],.lnk[style*="16px"][title^="Delete"]{font-weight:700;-webkit-text-stroke:1px currentColor}
+
+/* Standard buttons (lecturer view): icon buttons 28x28, word buttons 28 tall; grey outline, gold when pointed at or pressed */
+body.lect .lnk[style*="16px"],body.lect .lnk.alc,body.lect .tgb{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:28px!important;height:28px!important;min-width:0;padding:0;border:1px solid #c9d6db!important;border-radius:8px!important;background:#f3f6f7!important;color:#8a6d1f!important;cursor:pointer;transition:border-color .12s,background .12s,transform .06s}
+body.lect .lnk.alc{font-size:16px!important}
+body.lect .lnk[style*="16px"][title^="Remove"],body.lect .lnk[style*="16px"][title^="Delete"],body.lect .lnk[style*="16px"][title^="Unblock"]{color:#c0392b!important}
+body.lect .btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;min-height:0!important;padding:0 12px!important;border-radius:8px!important;font-size:13px!important;font-weight:600;line-height:1;white-space:nowrap;border:1px solid #c9d6db!important;background:#f3f6f7!important;transition:border-color .12s,background .12s,transform .06s}
+@media (hover:hover){body.lect .lnk[style*="16px"]:hover,body.lect .lnk.alc:hover,body.lect .tgb:hover,body.lect .btn:hover:not(:disabled){border-color:#8a6d1f!important;background:#f3f6f7!important}}
+body.lect .lnk[style*="16px"]:active,body.lect .lnk.alc:active,body.lect .tgb:active,body.lect .btn:active:not(:disabled){border-color:#8a6d1f!important;background:#fbf3d9!important;transform:scale(.95)}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:28px;height:28px;margin:0 2px;border:1px solid #c9d6db;border-radius:8px;background:#f3f6f7;color:#8a6d1f;font:16px/1 Arial,"Segoe UI Symbol",sans-serif;vertical-align:middle}.hbtn.har{font-size:20px}.hbtn.hdel{color:#c0392b}.hbtn.hw{width:auto;padding:0 12px;gap:6px;font-weight:600;font-size:13px;color:#6b5314;white-space:nowrap}
+@media (prefers-color-scheme:dark){body.lect .lnk[style*="16px"],body.lect .lnk.alc,body.lect .tgb{border-color:#3d5a67!important;background:#1b2f38!important;color:#d9b86a!important}
+body.lect .lnk[style*="16px"][title^="Remove"],body.lect .lnk[style*="16px"][title^="Delete"],body.lect .lnk[style*="16px"][title^="Unblock"]{color:#f08a76!important}
+body.lect .btn{border-color:#3d5a67!important;background:#1b2f38!important}
+@media (hover:hover){body.lect .lnk[style*="16px"]:hover,body.lect .lnk.alc:hover,body.lect .tgb:hover,body.lect .btn:hover:not(:disabled){border-color:#d9b86a!important;background:#1b2f38!important}}
+body.lect .lnk[style*="16px"]:active,body.lect .lnk.alc:active,body.lect .tgb:active,body.lect .btn:active:not(:disabled){border-color:#d9b86a!important;background:#2a4350!important}
+.hbtn{background:#1b2f38;border-color:#3d5a67;color:#d9b86a}.hbtn.hdel{color:#f08a76}.hbtn.hw{color:#d9b86a}}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><img src="icon.svg" alt="" width="38" height="38"><span>Biology Lessons<small>MATSEC Intermediate</small></span></div><div id="hdr"></div></div></header>
 <main><div class="wrap" id="app"></div></main>
@@ -176,18 +191,20 @@ function icard(){
 function tHelp(out){
   const g=(c,col)=>el('span',{style:'font-size:20px;display:inline-block;text-align:center'+(col?';color:'+col:'')+(c==='✕'?';font-weight:700;-webkit-text-stroke:1px currentColor':c==='⬇'?';-webkit-text-stroke:1.2px currentColor':'↺↻'.includes(c)?';font-weight:700':'')},c);
   const pill=(s,l)=>el('span',{style:'display:inline-block;min-width:70px;text-align:center;padding:3px 8px;border-radius:4px;font-size:13px;'+s},l);
+  const hb=(c,k)=>el('span',{class:'hbtn'+(k?' '+k:'')},c);
   const flip=el('span',{style:'font-size:21px;display:inline-block'},el('span',{style:'display:inline-block;transform:scaleX(-1)'},'✎'));
   const rows=[
-    [flip,'Rename','Change the name of a student, homework, note or group.'],
-    [g('▲ ▼'),'Move up or down','Change the order of a list.'],
-    [g(archIc()),'Archive','Hide it from students and from the lists, but keep all marks and work. Bring it back with ↺ under the Archived tab.'],
-    [g(restIc()),'Restore','Bring an archived student, homework or note back.'],
-    [g('✕','var(--bad)'),'Delete or remove','Permanent, and it cannot be undone. A homework that students have submitted cannot be deleted: archive it instead.'],
-    [g(blkIc()),'Block or unblock a student','A blocked student cannot sign in. Their work is kept.'],
-    [g('➜'),'Allocate','In the Homework overview, opens Allocate for that homework so you can give it to students.'],
-    [el('span',{style:'display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;border:1px solid #d9b86a;border-radius:8px;color:#d9b86a'},chIc(false)),'Show or hide','Press the double-arrow button on the right of a line, or tap anywhere on the line, to open or close it. Two arrows pointing down mean it is closed, two pointing up mean it is open. Used for marked work in Marking and for finished items on the Files tab. The Saved comments box in Marking uses the same button. These are different from the solid ▲ ▼ buttons, which move things up and down.'],
-    [el('span',{style:'display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;border:1px solid #d9b86a;border-radius:8px'},markIc()),'Mark','In Overview, under Waiting for you to mark, press this to go straight to that student\'s work in Marking. A file a student has sent has an Open button instead.'],
-    [g('↻'),'Refresh','Reload the latest data. The time next to it shows when the page was last refreshed.'],
+    [el('span',{style:'display:inline-flex;flex-direction:column;gap:6px;align-items:center'},el('span',{class:'hbtn hw'},'Open'),el('span',{class:'hbtn hw'},'Back')),'Buttons with a word','Open, Back, Save reply, Add, Cancel and the like. Every button has a grey outline that turns gold when you point at it on a computer, or press it on a phone, and the fill lights up slightly while you press. Icon buttons are small squares; buttons with a word are the same height but wider.'],
+    [hb(flip),'Rename','Change the name of a student, homework, note or group.'],
+    [el('span',{},hb('▲'),hb('▼')),'Move up or down','Change the order of a list.'],
+    [hb(archIc(),'har'),'Archive','Hide it from students and from the lists, but keep all marks and work. Bring it back with ↺ under the Archived tab.'],
+    [hb(restIc(),'har'),'Restore','Bring an archived student, homework or note back.'],
+    [hb(el('span',{style:'font-weight:700;-webkit-text-stroke:1px currentColor'},'✕'),'hdel'),'Delete or remove','Permanent, and it cannot be undone. A homework that students have submitted cannot be deleted: archive it instead.'],
+    [hb(blkIc()),'Block or unblock a student','A blocked student cannot sign in. Their work is kept.'],
+    [hb('➜'),'Allocate','In the Homework overview, opens Allocate for that homework so you can give it to students.'],
+    [el('span',{},hb(chIc(false)),hb(chIc(true))),'Show or hide','Press the double-arrow button on the right of a line, or tap anywhere on the line, to open or close it. Two arrows pointing down mean it is closed, two pointing up mean it is open. Used for marked work in Marking and for finished items on the Files tab. The Saved comments box in Marking uses the same button. These are different from the solid ▲ ▼ buttons, which move things up and down.'],
+    [hb(markIc()),'Mark','In Overview, under Waiting for you to mark, press this to go straight to that student\'s work in Marking. A file a student has sent has an Open button instead.'],
+    [el('span',{class:'hbtn hw'},el('span',{style:'font-size:17px;font-weight:700;line-height:1'},'↻'),' Refresh'),'Refresh','Reload the latest data. The time next to it shows when the page was last refreshed.'],
     [pill('background:#8fd19e;color:#0f3d1a','✓ marked'),'Marked','Marks have been released to the student.'],
     [pill('background:#f2c230;color:#4a3600;font-weight:600','✓ in'),'Submitted','The student has submitted it. Waiting for you to mark it.'],
     [pill('background:#f9c6d8;color:#5a1030','started'),'Started','The student has saved a draft but has not submitted yet.'],
@@ -711,8 +728,8 @@ function restIc(){const s=document.createElement('span');s.style.cssText='displa
 function blkIc(){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M4.3 15.7L15.7 4.3"/></svg>';return s}
 function backBtn(dflt){return el('div',{style:'margin:16px 0 10px'},el('button',{class:'btn ghost sm',onclick:()=>{const d=window.__prev&&window.__prev!==tab?window.__prev:dflt;tab=d;if(['hlibrary','view','allocate','marking','harchived'].includes(d))store('lg_homework',d);if(['nlibrary','notes','nallocate','narchived'].includes(d))store('lg_notes',d);renderTeacher()}},el('span',{style:'font-weight:900;font-size:1.2em;-webkit-text-stroke:.7px currentColor'},'←'),' Back'))}
 function archIc(){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.5v10M5.5 7.5l4.5 4.5 4.5-4.5M3 17h14"/></svg>';return s}
-function markIc(){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5l4 4L13 2" stroke="#8fd19e"/><path d="M16.5 10l6 8M22.5 10l-6 8" stroke="#e8837f"/></svg>';return s}
-function chIc(open){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(open?'<polyline points="5,17 11,11 17,17"/><polyline points="5,11 11,5 17,11"/>':'<polyline points="5,5 11,11 17,5"/><polyline points="5,11 11,17 17,11"/>')+'</svg>';return s}
+function markIc(){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="21" height="16" viewBox="0 0 26 20" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5l4 4L13 2" stroke="#8fd19e"/><path d="M16.5 10l6 8M22.5 10l-6 8" stroke="#e8837f"/></svg>';return s}
+function chIc(open){const s=document.createElement('span');s.style.cssText='display:inline-flex;line-height:0';s.innerHTML='<svg width="18" height="18" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(open?'<polyline points="5,17 11,11 17,17"/><polyline points="5,11 11,5 17,11"/>':'<polyline points="5,5 11,11 17,5"/><polyline points="5,11 11,17 17,11"/>')+'</svg>';return s}
 function snippetManager(){
   const ttl=el('b',{},'Saved comments');const ch=el('span',{class:'tgb'},chIc(false));const bd=el('div',{class:'entbody',style:'display:none'});const box=el('div',{class:'ent'});const tgl=()=>{const o=bd.style.display==='none';bd.style.display=o?'block':'none';box.classList.toggle('open',o);ch.replaceChildren(chIc(o))};box.append(el('div',{class:'entbar',style:SUM,title:'Click to show or hide your saved comments',onclick:tgl},ttl,ch),bd);
   const inp=el('input',{type:'text',placeholder:'Type a new reusable comment',style:'width:100%;max-width:520px'});
