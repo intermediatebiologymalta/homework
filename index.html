@@ -194,7 +194,7 @@ function tHelp(out){
   const hb=(c,k)=>el('span',{class:'hbtn'+(k?' '+k:'')},c);
   const flip=el('span',{style:'font-size:21px;display:inline-block'},el('span',{style:'display:inline-block;transform:scaleX(-1)'},'✎'));
   const rows=[
-    [el('span',{style:'display:inline-flex;flex-direction:column;gap:6px;align-items:center'},el('span',{class:'hbtn hw'},'Open'),el('span',{class:'hbtn hw'},'Back')),'Buttons with a word','Open, Back, Save reply, Add, Cancel and the like. Every button has a grey outline that turns gold when you point at it on a computer, or press it on a phone, and the fill lights up slightly while you press. Icon buttons are small squares; buttons with a word are the same height but wider.'],
+    [el('span',{style:'display:inline-flex;flex-direction:column;gap:6px;align-items:center'},el('span',{class:'hbtn hw'},'Open'),el('span',{class:'hbtn hw'},'Back')),'Buttons with a word','Open, Back, Save reply, Add, Cancel and the like. The word on the button tells you what it will do when you press it.'],
     [hb(flip),'Rename','Change the name of a student, homework, note or group.'],
     [el('span',{},hb('▲'),hb('▼')),'Move up or down','Change the order of a list.'],
     [hb(archIc(),'har'),'Archive','Hide it from students and from the lists, but keep all marks and work. Bring it back with ↺ under the Archived tab.'],
