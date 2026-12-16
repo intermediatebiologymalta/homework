@@ -100,6 +100,7 @@ body.lect .btn{border-color:#3d5a67!important;background:#1b2f38!important}
 @media (hover:hover){body.lect .lnk[style*="16px"]:hover,body.lect .lnk.alc:hover,body.lect .tgb:hover,body.lect .btn:hover:not(:disabled){border-color:#d9b86a!important;background:#1b2f38!important}}
 body.lect .lnk[style*="16px"]:active,body.lect .lnk.alc:active,body.lect .tgb:active,body.lect .btn:active:not(:disabled){border-color:#d9b86a!important;background:#2a4350!important}
 .hbtn{background:#1b2f38;border-color:#3d5a67;color:#d9b86a}.hbtn.hdel{color:#f08a76}.hbtn.hw{color:#d9b86a}}
+.entbar>span:first-child{flex:1 1 auto;min-width:0}.entbar>.tgb{flex:none;margin-left:auto}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><img src="icon.svg" alt="" width="38" height="38"><span>Biology Lessons<small>MATSEC Intermediate</small></span></div><div id="hdr"></div></div></header>
 <main><div class="wrap" id="app"></div></main>
@@ -719,7 +720,7 @@ async function tAllocate(out){
   sel.addEventListener('change',draw);
   out.append(el('div',{class:'card'},el('h2',{},'Choose a homework'),sel,el('p',{class:'small'},'Tick the students who should see it. Students only ever see homework you have given them. Once a student has submitted, it stays on their list.'),msg),body);draw();
 }
-let SNIPS=[],PICKERS=[],FOCUS=null;const SUM='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--muted)';
+let SNIPS=[],PICKERS=[],FOCUS=null;const SUM='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--muted)';
 function fillPicker(p){p.replaceChildren(el('option',{value:''},'Insert a saved comment...'),...SNIPS.map(x=>el('option',{value:String(x.id)},x.text.length>70?x.text.slice(0,70)+'...':x.text)));p.value=''}
 function refreshPickers(){PICKERS.forEach(fillPicker)}
 let SNIPDRAW=null;
