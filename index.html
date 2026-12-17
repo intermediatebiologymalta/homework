@@ -359,7 +359,7 @@ function renderForm(hw,PV){
       cards=opts.map((o,oi)=>{const g=el('span',{class:'ordg',title:'Drag to move'},'\u2807\u2807');
         const cd=el('div',{class:'ordc',title:'Drag to move'},g,el('span',{class:'ordt'},o),el('span',{class:'ordb'},el('button',{class:'btn ghost sm',type:'button','aria-label':'Move up',onclick:()=>mv(oi,ord.indexOf(oi)-1)},'\u25B2'),el('button',{class:'btn ghost sm',type:'button','aria-label':'Move down',onclick:()=>mv(oi,ord.indexOf(oi)+1)},'\u25BC')));
         cd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.pointerType==='mouse'||e.target.closest('.ordg'))startDrag(e,oi)});
-        cd.style.gridColumn='2';return cd});
+        cd.style.gridColumn='2';{const h=(oi*47+200)%360;cd.style.background='hsla('+h+',65%,55%,.25)';cd.style.borderColor='hsla('+h+',65%,55%,.8)'}return cd});
       opts.forEach((_,k)=>{const n=el('div',{class:'ordn'},'Step '+(k+1));n.style.gridColumn='1';n.style.gridRow=String(k+1);list.append(n)});
       list.append(...cards);render(false);
       c.append(el('p',{class:'small'},(one?'Put the diagrams in the order in which the steps occur. Drag a statement up or down to move it (on a phone, hold the dots on its left), or use the arrows. Step 1 (the first step) is at the top. You get the mark only if the whole order is correct.':'Put the events in the correct order. Drag a statement up or down to move it (on a phone, hold the dots on its left), or use the arrows. Step 1 is at the top. Each correct step is worth '+(its[0].marks===1?'1 mark':its[0].marks+' marks')+'.')),list);body.push(c);return}
