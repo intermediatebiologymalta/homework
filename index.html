@@ -134,7 +134,7 @@ const $app=document.getElementById('app'),$hdr=document.getElementById('hdr');
 const txt=c=>{c=String(c);if(c.indexOf('<<')<0)return document.createTextNode(c);const f=document.createDocumentFragment();c.split(/(<<.*?>>)/).forEach(p=>{if(!p)return;if(p.startsWith('<<')&&p.endsWith('>>')){const i=document.createElement('i');i.textContent=p.slice(2,-2);f.append(i)}else f.append(document.createTextNode(p))});return f};
 function el(t,a,...k){const e=document.createElement(t);for(const x in (a||{})){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);else if(x==='value')e.value=a[x];else if(a[x]!==false&&a[x]!=null)e.setAttribute(x,a[x]===true?'':a[x]);}
  k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:txt(c))});return e}
-function show(...n){$app.replaceChildren(...n.flat())}
+function show(...n){$app.replaceChildren(...n.flat().filter(x=>x!=null&&x!==false))}
 function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}}
 function maxMarks(spec){let m=0;spec.sections.forEach(s=>s.items.forEach(i=>m+=i.marks||0));return m}
 function sumObj(o){return Object.values(o||{}).reduce((a,b)=>a+(+b||0),0)}
@@ -345,7 +345,7 @@ function renderForm(hw,PV){
   const touch=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(()=>save(false),8000)};
   const mkSelect=it=>{const s=el('select',{onchange:e=>{ans[it.id]=e.target.value;touch()}},el('option',{value:''},'Choose...'),it.options.map(o=>el('option',{value:o},o)));s.value=ans[it.id]||'';return s};
   hw.spec.sections.forEach(sec=>{
-    const c=el('div',{class:'card ask'},el('div',{class:'qhead'},el('span',{class:'qlabel'},sec.title),sec.marks&&el('span',{class:'marks'},sec.marks)),sec.help&&el('p',{class:'src'},sec.help),examBox(sec),...figs(sec));
+    const c=el('div',{class:'card ask'},el('div',{class:'qhead'},el('span',{class:'qlabel'},sec.title),sec.marks&&el('span',{class:'marks'},sec.marks)),sec.help&&el('p',{class:'src'},sec.help),examBox(sec),...figs(sec),sec.after?el('div',{class:'item'},el('div',{class:'lab'},sec.after)):null);
     if(sec.para&&sec.free){c.append(el('p',{class:'small'},'Type the missing word in each blank. Each blank is worth '+(sec.items[0].marks===1?'1 mark':sec.items[0].marks+' marks')+'.'),el('p',{class:'cloze',style:'white-space:pre-line'},clozeParts(sec,id=>{const t=el('input',{type:'text',class:'blank',autocomplete:'off',autocapitalize:'off',spellcheck:false,oninput:e=>{ans[id]=e.target.value;touch()}});t.value=ans[id]||'';return t})));body.push(c);return}
     if(sec.para&&!sec.free){const its={};sec.items.forEach(i=>its[i.id]=i);const bank=sec.items[0].options;
       c.append(el('p',{class:'small'},'Word bank: '+bank.join(', ')+'. Each correct answer is worth '+(sec.items[0].marks===0.5?'½ mark':sec.items[0].marks===1?'1 mark':sec.items[0].marks+' marks')+'.'),el('p',{class:'cloze'},clozeParts(sec,id=>mkSelect(its[id]))));body.push(c);return}
