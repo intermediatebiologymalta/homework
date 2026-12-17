@@ -376,6 +376,7 @@ function renderForm(hw,PV){
   if(PV){PV(body);return}
   body.push(el('div',{class:'bar'},el('button',{class:'btn ghost',onclick:async()=>{clearTimeout(timer);if(dirty)await save(false);studentHome()}},backIc(),'Back'),el('div',{},hw.test?null:sv,' ',btn)),stat,msg,hw.test?null:helpPanel());
   show(body);if(tmEl)startClock();
+  if(hw.test&&!window.__np){window.__np=1;['paste','drop','cut','copy','contextmenu'].forEach(function(ev){document.addEventListener(ev,function(e){if(!document.querySelector('.ttimer'))return;var t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable]')){e.preventDefault();e.stopPropagation()}},true)});document.addEventListener('keydown',function(e){if(!document.querySelector('.ttimer'))return;if((e.ctrlKey||e.metaKey)&&/^[vxc]$/i.test(e.key)||(e.shiftKey&&e.key==='Insert')){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable]'))e.preventDefault()}},true)}
   function startClock(){
     const tt=tmEl.querySelector('.tt');let end=Date.now()+hw.state.remaining*1000,ext=hw.state.extended,fin=false,syncing=false;
     const fmt=r=>Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
