@@ -3,7 +3,7 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{});
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){}
-  e.waitUntil(self.registration.showNotification(d.title||'Homework',{body:d.body||'New activity',icon:'icon.svg',badge:'icon.svg',tag:'hw-'+Date.now()}));
+  e.waitUntil(self.registration.showNotification(d.title||'Homework',{body:d.body||'New activity',icon:'icon.svg?v=2',badge:'icon.svg?v=2',tag:'hw-'+Date.now()}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
