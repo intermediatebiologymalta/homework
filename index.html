@@ -222,7 +222,7 @@ let cfg=null;
 const one=(m,d)=>y=>[D(y,m,d),D(y,m,d)],exam=q=>y=>{const e=((cfg||DEF).exam||{})[q]||[],s=pD(e[0]),f=pD(e[1]);return s&&f&&f>=s&&yr(s)===y?[s,f]:null};
 const natl=(id,n,m,d)=>({id,n,r:one(m,d),d:nat,g:()=>['Happy '+n,'Enjoy the day off']});
 const L=[
-{id:'newyear',n:'New Year',r:y=>[D(y,12,31),D(y+1,1,2)],d:art['New Year'],g:(N,y)=>['Happy New Year, '+N,'Here\u2019s to a good '+(y+1)]},
+{id:'newyear',n:'New Year',r:y=>[D(y,12,31),D(y+1,1,5)],d:art['New Year'],g:(N,y)=>['Happy New Year, '+N,'Here\u2019s to a good '+(y+1)]},
 {id:'valentine',n:'Valentine\u2019s Day',r:one(2,14),d:art['Valentine\u2019s Day'],g:()=>['Happy Valentine\u2019s Day','Look after your heart']},
 {id:'carnival',n:'Carnival',r:y=>[easter(y)-51,easter(y)-47],d:art['Carnival'],g:N=>['Happy Carnival, '+N,'Enjoy the long weekend']},
 {id:'easter',n:'Easter',r:y=>[easter(y)-1,easter(y)+7],d:art['Easter'],g:N=>['Happy Easter, '+N,'Enjoy the break']},
