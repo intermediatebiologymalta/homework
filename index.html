@@ -235,7 +235,7 @@ natl('freedom','Freedom Day',3,31),
 natl('victory','Victory Day',9,8),natl('independence','Independence Day',9,21),
 {id:'halloween',n:'Halloween',r:y=>[D(y,10,25),D(y,10,31)],d:art['Halloween'],g:N=>['Happy Halloween, '+N,'Label your pumpkins']},
 natl('republic','Republic Day',12,13),
-{id:'christmas',n:'Christmas',r:y=>[D(y,12,15),D(y+1,1,6)],d:art['Christmas'],g:N=>['Happy Christmas, '+N,'Enjoy the holidays']}];
+{id:'christmas',n:'Christmas',r:y=>[D(y,12,14),D(y,12,30)],d:art['Christmas'],g:N=>['Happy Christmas, '+N,'Enjoy the holidays']}];
 /* when two overlap, the shorter one is shown */
 const at=(d,ok)=>{let b=null;for(const o of L){if(ok&&!ok(o))continue;for(const y of[yr(d)-1,yr(d)]){const r=o.r(y);if(r&&d>=r[0]&&d<=r[1]&&(!b||r[1]-r[0]<b.e-b.s))b={o,y,s:r[0],e:r[1]}}}return b};
 const next=(o,d)=>{for(const y of[yr(d)-1,yr(d),yr(d)+1]){const r=o.r(y);if(r&&r[1]>=d)return r}return null};
