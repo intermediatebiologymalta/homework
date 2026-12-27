@@ -691,7 +691,7 @@ async function openLocked(lib,url,body){
   const tryPw=p=>lib.getDocument({url,password:p}).promise;const wrong=e=>e&&e.name==='PasswordException';
   const k=await notePw();if(k)try{return await tryPw(k)}catch(e){if(!wrong(e))throw e}
   return new Promise((res,rej)=>{
-    const i=el('input',{type:'password',autocomplete:'off','aria-label':'Notes password',placeholder:'Notes password',style:'width:100%;max-width:320px'}),m=el('p',{class:'small',role:'status',style:'margin:8px 0 0'});
+    const i=el('input',{type:'text',name:'notes-key',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false','data-lpignore':'true','data-1p-ignore':'true','aria-label':'Notes password',placeholder:'Notes password',style:'width:100%;max-width:320px;-webkit-text-security:disc'}),m=el('p',{class:'small',role:'status',style:'margin:8px 0 0'});
     const b=el('button',{class:'btn',onclick:()=>go()},'Open');
     const go=async()=>{if(!i.value||b.disabled)return;b.disabled=true;m.textContent='Opening...';
       try{const d=await tryPw(i.value);const {error}=await sb.from('app_settings').upsert({key:'notes_password',value:i.value,updated_at:new Date().toISOString()});if(error)alert('The note is open, but the password could not be saved. The app will ask again next time.');else NPW=i.value;res(d)}
