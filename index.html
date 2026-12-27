@@ -685,6 +685,20 @@ async function tNGroups(out){await loadStageNames();const {data:nt,error}=await 
 async function moveNote(g,i,dir){const j=i+dir;if(j<0||j>=g.length)return;const o=g.slice();[o[i],o[j]]=[o[j],o[i]];const res=await Promise.all(o.map((x,p)=>sb.from('notes').update({sort:(p+1)*10}).eq('id',x.id)));const e=res.find(r=>r.error);if(e)alert('Could not move: '+e.error.message);else renderTeacher()}
 let PDFJS_P;
 function loadPdfJs(){return PDFJS_P||(PDFJS_P=new Promise((res,rej)=>{const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';const s=document.createElement('script');s.src=B+'pdf.min.js';s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';res(window.pdfjsLib)};s.onerror=()=>{PDFJS_P=null;rej(new Error('pdf.js'))};document.head.appendChild(s)}))}
+let NPW;
+async function notePw(){if(NPW===undefined){const {data,error}=await sb.from('app_settings').select('value').eq('key','notes_password').maybeSingle();if(error)return null;NPW=data&&typeof data.value==='string'?data.value:null}return NPW}
+async function openLocked(lib,url,body){
+  const tryPw=p=>lib.getDocument({url,password:p}).promise;const wrong=e=>e&&e.name==='PasswordException';
+  const k=await notePw();if(k)try{return await tryPw(k)}catch(e){if(!wrong(e))throw e}
+  return new Promise((res,rej)=>{
+    const i=el('input',{type:'password',autocomplete:'off','aria-label':'Notes password',placeholder:'Notes password',style:'width:100%;max-width:320px'}),m=el('p',{class:'small',role:'status',style:'margin:8px 0 0'});
+    const b=el('button',{class:'btn',onclick:()=>go()},'Open');
+    const go=async()=>{if(!i.value||b.disabled)return;b.disabled=true;m.textContent='Opening...';
+      try{const d=await tryPw(i.value);const {error}=await sb.from('app_settings').upsert({key:'notes_password',value:i.value,updated_at:new Date().toISOString()});if(error)alert('The note is open, but the password could not be saved. The app will ask again next time.');else NPW=i.value;res(d)}
+      catch(e){b.disabled=false;if(wrong(e)){m.textContent='That password did not open the note. Please try again.';i.select()}else rej(e)}};
+    i.addEventListener('keydown',x=>{if(x.key==='Enter')go()});
+    body.replaceChildren(el('div',{class:'card',style:'max-width:420px;margin:24px auto;text-align:left'},el('h2',{},'Notes password'),el('p',{class:'small'},k?'The saved password does not open this note. Type the right one and the app will remember it instead.':'Type the password of your protected notes. You only need to do this once: it is saved privately and only your lecturer sign-in can read it.'),i,el('div',{class:'bar'},b),m));i.focus()})
+}
 async function openNoteViewer(url,title,fname){
   let lib;try{lib=await loadPdfJs()}catch(e){return false}
   const body=el('div',{style:'flex:1;overflow:auto;padding:10px 0;text-align:center'},el('p',{style:'color:#fff'},'Opening...'));
@@ -696,7 +710,7 @@ const prt=async(ev)=>{const bt=ev&&ev.currentTarget;if(!PDFD){window.open(url,'_
   const ov=el('div',{style:'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:flex;flex-direction:column'},el('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line)'},el('span',{style:'display:flex;align-items:center;gap:10px;min-width:0'},el('button',{class:'btn sm',onclick:close},backIc(),'Back'),el('b',{},title)),el('span',{style:'display:flex;gap:8px'},el('button',{class:'btn sm',onclick:save},saveIc(),'Save PDF'),el('button',{class:'btn sm',onclick:prt},prtIc(),'Print PDF'))),body);
   document.body.append(ov);document.addEventListener('keydown',esc);
   try{
-    let pdf;try{pdf=await lib.getDocument({url}).promise}catch(e0){if(e0&&e0.name==='PasswordException')pdf=await lib.getDocument({url,password:'jasonaquilina@gmail.com'}).promise;else throw e0}
+    let pdf;try{pdf=await lib.getDocument({url}).promise}catch(e0){if(e0&&e0.name==='PasswordException')pdf=await openLocked(lib,url,body);else throw e0}
     body.replaceChildren();
     PDFD=pdf;const w=Math.min(body.clientWidth-24,1000),dpr=window.devicePixelRatio||1;
     for(let p=1;p<=pdf.numPages;p++){
@@ -755,8 +769,8 @@ async function tNotes(out,mode){await loadStageNames();
         el('td',{},(()=>{const sel=el('select',{},stageOpts(nt).map(x=>el('option',{value:x[0]},x[1])));sel.value=String(n.stage);sel.addEventListener('change',()=>restage(n,sel.value));return sel})()),
         el('td',{style:'text-align:right;white-space:nowrap'},el('button',{class:'lnk',style:'color:var(--fg);text-decoration:none;font-size:16px;opacity:'+(ri?1:.25),title:'Move up',onclick:()=>moveNote(rows,ri,-1)},'▲'),' ',el('button',{class:'lnk',style:'color:var(--fg);text-decoration:none;font-size:16px;opacity:'+(ri<rows.length-1?1:.25),title:'Move down',onclick:()=>moveNote(rows,ri,1)},'▼'),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Archive this note',onclick:async()=>{const {error}=await sb.from('notes').update({archived:true}).eq('id',n.id);error?alert('Could not archive: '+error.message):renderTeacher()}},archIc()),' ',el('button',{class:'lnk',style:'color:var(--fg);text-decoration:none;font-size:16px',title:'Delete this note',onclick:()=>del(n)},'\u2715')))),el('tr',{'data-trow':'1'},el('td',{style:'font-weight:700'},'Total pages'),el('td',{}),el('td',{class:'small',style:'font-weight:700','data-tot':rows.map(r=>String(r.id)).join(',')},''),el('td',{}),el('td',{}),el('td',{})))))});
   refreshTot();
-  (async()=>{const todo=nt.filter(n=>PG[n.id]==null&&n.path);if(!todo.length)return;let lib;try{lib=await loadPdfJs()}catch(e){return}
-    for(const n of todo){try{const {data}=await sb.storage.from('notes').createSignedUrl(n.path,300);if(!data)continue;const d=await lib.getDocument({url:data.signedUrl,password:'jasonaquilina@gmail.com'}).promise;const c=d.numPages;try{d.destroy()}catch(e){}PG[n.id]=c;const cell=document.querySelector('[data-pg="'+n.id+'"]');if(cell)cell.textContent=String(c);refreshTot();await sb.from('notes').update({pages:c}).eq('id',n.id)}catch(e){}}})();
+  (async()=>{const todo=nt.filter(n=>PG[n.id]==null&&n.path);if(!todo.length)return;let lib;try{lib=await loadPdfJs()}catch(e){return}const pw=await notePw();
+    for(const n of todo){try{const {data}=await sb.storage.from('notes').createSignedUrl(n.path,300);if(!data)continue;const d=await lib.getDocument(pw?{url:data.signedUrl,password:pw}:{url:data.signedUrl}).promise;const c=d.numPages;try{d.destroy()}catch(e){}PG[n.id]=c;const cell=document.querySelector('[data-pg="'+n.id+'"]');if(cell)cell.textContent=String(c);refreshTot();await sb.from('notes').update({pages:c}).eq('id',n.id)}catch(e){}}})();
 }
 async function tNAllocate(out){
   out.append(backBtn('nlibrary'));await loadStageNames();
