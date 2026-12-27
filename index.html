@@ -608,12 +608,12 @@ function renderForm(hw,PV){
 }
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1600,r=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 function showResult(h){
-  sb.rpc('get_result',{p_code:CODE,p_hw:h.id}).then(async({data:r})=>{if(r&&r.released&&/^TEST/.test(h.id)){try{const w=(await sb.rpc('get_test_why',{p_code:CODE,p_hw:h.id})).data||{};((r.spec&&r.spec.sections)||[]).forEach(s=>s.items.forEach(i=>{if(w[i.id])i.why=w[i.id]}))}catch(e){}}
+  sb.rpc('get_result',{p_code:CODE,p_hw:h.id}).then(async({data:r})=>{if(r&&r.released){try{const w=(await sb.rpc('get_test_why',{p_code:CODE,p_hw:h.id})).data||{};((r.spec&&r.spec.sections)||[]).forEach(s=>s.items.forEach(i=>{if(w[i.id])i.why=w[i.id]}))}catch(e){}}
     if(!r||!r.released)return show(el('div',{class:'card'},'Not marked yet.'),el('button',{class:'btn ghost',onclick:studentHome},backIc(),'Back'));
     const total=sumObj(r.auto_marks)+sumObj(r.manual_marks);
     const body=[el('h1',{},h.title),el('p',{class:'meta'},(ME&&ME.name?ME.name+'  |  ':'')+new Date().toLocaleDateString()),el('div',{class:'noprint'},el('button',{class:'btn ghost sm',onclick:()=>window.print()},'Save as PDF / Print')),el('div',{class:'notice'},'If you disagree with any corrected answer, or you would like to understand why an answer was marked wrong, please contact Jason Aquilina at info@biologylessonsmalta.com.'),el('div',{class:'card markbox'},el('h2',{},'Your mark: ',el('span',{class:'tmark'},fmt(total)+' / '+maxMarks(r.spec))),el('div',{style:'margin:4px 0 6px'},starsEl(total,maxMarks(r.spec))),(r.feedback&&r.feedback._overall)?el('div',{class:'teach'+(total>=maxMarks(r.spec)?' full':''),style:'margin-top:10px'},el('b',{},'Lecturer comment: '),r.feedback._overall):null)];
     r.spec.sections.forEach(sec=>{const c=el('div',{class:'card'},el('span',{class:'qlabel'},sec.title),sec.help&&el('p',{class:'src'},sec.help),examBox(sec),...figs(sec));
-      if(sec.para&&!sec.free){const ok=sec.items.filter(i=>(+r.auto_marks[i.id]||0)>=(i.marks||0)).length;c.append(el('p',{class:'cloze'},clozeParts(sec,id=>{const a=r.answers[id],k=r.key[id],m=+r.auto_marks[id]||0,i=sec.items.find(x=>x.id===id);return m>=(i.marks||0)?el('span',{class:'czr ok'},a):el('span',{class:'czr no'},el('s',{},a||'(blank)'),' → ',[].concat(k.answer).concat(k.alts||[]).join(' / '))})),el('p',{class:'small'},'Blanks correct: '+ok+' of '+sec.items.length));body.push(c);return}
+      if(sec.para&&!sec.free){const ok=sec.items.filter(i=>(+r.auto_marks[i.id]||0)>=(i.marks||0)).length;c.append(el('p',{class:'cloze'},clozeParts(sec,id=>{const a=r.answers[id],k=r.key[id],m=+r.auto_marks[id]||0,i=sec.items.find(x=>x.id===id);return m>=(i.marks||0)?el('span',{class:'czr ok'},a):el('span',{class:'czr no'},el('s',{},a||'(blank)'),' → ',[].concat(k.answer).concat(k.alts||[]).join(' / '))})),el('p',{class:'small'},'Blanks correct: '+ok+' of '+sec.items.length),...sec.items.filter(i=>i.why&&(+r.auto_marks[i.id]||0)<(i.marks||0)).map(i=>el('div',{class:'teach',style:'margin-top:6px;white-space:pre-wrap'},el('b',{},[].concat(r.key[i.id].answer).join(', ')+': '),i.why)));body.push(c);return}
       sec.items.forEach(it=>{const k=r.key[it.id],a=r.answers[it.id],m=(it.id in r.auto_marks)?r.auto_marks[it.id]:r.manual_marks[it.id];
         const row=el('div',{class:'item'},el('div',{class:'lab'},it.label,el('span',{class:(it.id in r.auto_marks)?'marks':'tmark',style:'margin-left:8px'},fmt(+m||0)+' / '+(it.marks||0))));
         if(k){const mine=[].concat(a||[]).join(', ')||'(no answer)',right=[].concat(k.answer).join(', ')+(k.alts?' (also accepted: '+k.alts.map(a=>[].concat(a).join(', ')).join(' | ')+')':'');const good=(+m||0)>=(it.marks||0);
@@ -923,23 +923,32 @@ async function tNArchived(out){await loadStageNames();
       nt.map(n=>el('tr',{},el('td',{},el('span',{style:'cursor:pointer;text-decoration:underline',title:'Open this note',onclick:()=>openNoteFile(n)},n.title)),el('td',{class:'small'},sname(n.stage)),el('td',{class:'small'},(cnt[n.id]||0)+' student'+((cnt[n.id]||0)===1?'':'s')),
         el('td',{style:'text-align:right;white-space:nowrap'},el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Restore this note',onclick:()=>restore(n)},restIc()),' ',el('button',{class:'lnk',style:'text-decoration:none;font-size:16px',title:'Delete this note permanently',onclick:()=>del(n)},'✕')))))));
 }
+const whyCache={};
+function getWhys(hid){return whyCache[hid]||(whyCache[hid]=sb.from('test_why').select('item_id,why').eq('homework_id',hid).then(({data,error})=>{if(error){delete whyCache[hid];return{}}const m={};(data||[]).forEach(w=>m[w.item_id]=w.why);return m}))}
+function autoBox(sec,its,key,why){const one=its.length===1;
+  const right=it=>{const k=key[it.id];return [].concat(k.answer).join(', ')+(k.alts&&k.alts.length?' (also accepted: '+k.alts.map(a=>[].concat(a).join(', ')).join(' | ')+')':'')};
+  const fb=it=>why[it.id]?[el('div',{class:'small'},'Feedback if the answer is wrong'),el('div',{class:'gm'},why[it.id])]:[];
+  const none=its.every(it=>!why[it.id]);
+  return el('div',{class:'guide'},el('div',{class:'gh'},el('span',{},'Self-correcting: '+(one?its[0].label:sec.title)),el('i',{},'Only you see this')),
+    ...(one?[el('div',{class:'small'},'Correct answer'),el('div',{class:'gm'},right(its[0])),...fb(its[0])]:[el('div',{class:'small'},'Correct answers'),...(why&&!none?its.flatMap((it,n)=>[el('div',{class:'gm',style:'margin-top:8px'},el('b',{},(it.label||'Blank '+(n+1))+': '),right(it)),...fb(it)]):[el('ul',{},its.map((it,n)=>el('li',{},el('b',{},(it.label||'Blank '+(n+1))+': '),right(it))))])]),
+    none?el('div',{class:'small',style:'font-weight:500'},'If the answer is wrong, the student sees the correct answer only. There is no written explanation.'):null)}
 async function tView(out){
   out.append(el('div',{style:'margin:16px 0 10px'},el('button',{class:'btn ghost sm',onclick:()=>{const d=window.__prev&&window.__prev!=='view'&&window.__prev!=='tview'?window.__prev:(TM?'tlibrary':'hlibrary');tab=d;if(['hlibrary','view','allocate','marking','harchived'].includes(d))store('lg_homework',d);if(TTABS.includes(d))store('lg_tests',d);renderTeacher()}},backIc(),'Back')));
-  let {data:hw}=await fh(sb.from('homework').select('id,title,year,spec,archived,sort,grp').order('id')); hw=ordHW(hw);
+  let {data:hw}=await fh(sb.from('homework').select('id,title,year,spec,key,archived,sort,grp').order('id')); hw=ordHW(hw);
   if(!hw||!hw.length)return out.append(el('div',{class:'card'},'No homework in the library yet. Once some is added, it will appear here ready to allocate.'));
   const pick=el('select',{},hw.map(h=>el('option',{value:h.id},h.id+' ('+hwStage(h.year)+'): '+h.title)));
   if(store('viewhw'))pick.value=store('viewhw');
   const gchk=el('input',{type:'checkbox'});const view=el('div',{});
-  const draw=async()=>{store('viewhw',pick.value);const h=hw.find(x=>x.id===pick.value);if(!h)return;const gm=gchk.checked?await getGuides(h.id):{};
+  const draw=async()=>{store('viewhw',pick.value);const h=hw.find(x=>x.id===pick.value);if(!h)return;const on=gchk.checked,[gm,wy]=on?await Promise.all([getGuides(h.id),getWhys(h.id)]):[{},{}];if(on!==gchk.checked||h.id!==pick.value)return;
     const G=(id,lb)=>{const g=gm[id];if(!g)return gchk.checked?el('div',{class:'small'},'No marker\'s guide for '+lb):null;return el('div',{class:'guide'},el('div',{class:'gh'},el('span',{},"Marker's guide: "+lb),el('i',{},'Only you see this')),el('div',{class:'small'},'What to look for'),el('ul',{},(g.look||[]).map(x=>el('li',{},x.p+'  ('+fmt(x.m)+(x.m==1?' mark)':' marks)')))),el('div',{class:'small'},'Model answer'),el('div',{class:'gm'},g.model||''),g.mistakes?el('div',{class:'small'},'Watch out for'):null,g.mistakes?el('div',{class:'gm'},g.mistakes):null,...(g.ref?String(g.ref).split(/\.\s+(?=Textbook:)/).map(t=>el('div',{class:'small'},t)):[]))};
     const body=[el('h2',{},/^TEST/.test(h.id)?testNo(h.id):'Homework '+h.id.replace('HW','')+': '+h.title),el('p',{class:'meta'},maxMarks(h.spec)+' marks in total. This is a preview of what students see. Nothing you choose or type here is saved, nothing can be handed in, and photo uploads are switched off.')];
     renderForm({id:h.id,title:h.title,spec:h.spec,draft:null},nodes=>{const cards=nodes.slice(2);
       cards.forEach(cd=>cd.querySelectorAll('input[type=file]').forEach(i=>{i.disabled=true}));
-      h.spec.sections.forEach((sec,i)=>{const cd=cards[i];if(!cd)return;(sec.items||[]).forEach(it=>{const g=G(it.id,it.label);if(g)cd.append(g)})});
+      h.spec.sections.forEach((sec,i)=>{const cd=cards[i];if(!cd)return;const K=h.key||{},au=on?(sec.items||[]).filter(it=>K[it.id]&&!gm[it.id]&&!it.fixed):[];(sec.items||[]).forEach(it=>{if(au.includes(it)||it.fixed)return;const g=G(it.id,it.label);if(g)cd.append(g)});if(au.length)cd.append(autoBox(sec,au,K,wy))});
       body.push(...cards)});
     view.replaceChildren(...body)};
   pick.onchange=draw;gchk.onchange=draw;
-  out.append(el('div',{class:'card'},el('label',{class:'small'},'Choose a homework to view'),pick,el('label',{style:'display:block;margin-top:8px'},gchk,' Show marker\'s guides (only you see these)')),view);draw();
+  out.append(el('div',{class:'card'},el('label',{class:'small'},'Choose a homework to view'),pick,el('label',{style:'display:block;margin-top:8px'},gchk,' Show marker\'s guides and automatic feedback (only you see these)')),view);draw();
 }
 async function tOverview(out){await loadStageNames();await loadGroupSort();
   const [{data:st},{data:hw},{data:sub},{data:asg},{data:drf},{data:pcs}]=await Promise.all([sb.from('students').select('*').eq('archived',false).order('created_at',{ascending:false}),fh(sb.from('homework').select('id,title,archived,sort,grp,spec').order('id')),sb.from('submissions').select('student_id,homework_id,released,submitted_at'),sb.from('assignments').select('student_id,homework_id'),sb.from('drafts').select('student_id,homework_id'),sb.from('student_pics').select('id,student_id,kind,note,created_at,done')]);
