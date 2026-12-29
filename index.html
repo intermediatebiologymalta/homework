@@ -629,7 +629,7 @@ async function teacherHome(){
   $hdr.replaceChildren();
   const {data:{session}}=await sb.auth.getSession();
   if(!session)return teacherLogin();
-  $hdr.append(el('button',{class:'lnk',title:'Turn on notifications',onclick:enablePush},'\u{1F514}'),' ',el('button',{class:'lnk',onclick:async()=>{await sb.auth.signOut();teacherHome()}},'Sign out'));
+  $hdr.append(el('button',{class:'lnk',title:'Turn on notifications',onclick:()=>enablePush()},'\u{1F514}'),' ',el('button',{class:'lnk',onclick:async()=>{await sb.auth.signOut();teacherHome()}},'Sign out'));
   $app.classList.add('wide');
   if(window.Notification&&Notification.permission==='granted')enablePush(true);
   tab='overview';renderTeacher();
@@ -1101,10 +1101,10 @@ c.append(el('div',{class:'item overall lec'},el('div',{class:'lab'},'Total mark:
 const VAPID_PUB='BBpa7btWXnFzfNaD8YIXe9Xa1ww46WmVyBlb-j74ebiPKI0XJPcSyhNzY26p9YxzbvYvFOzW0AAXhToLg6XcO20';
 async function enablePush(quiet){const say=m=>{if(!quiet)alert(m)};
   try{
-    if(!('serviceWorker' in navigator)||!('PushManager' in window))return say('This browser does not support notifications.');
-    const reg=await navigator.serviceWorker.ready;
-    const perm=await Notification.requestPermission();
-    if(perm!=='granted')return say('Notifications are blocked. Allow them in the browser or app settings, then try again.');
+    if(!('serviceWorker' in navigator)||!('PushManager' in window))return say('Notifications cannot be turned on from here. On an iPhone, add the app to your home screen and open it from that icon, then tap the bell again.');
+    const wait=(p,m,t)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(m)),t))]);const reg=await wait(navigator.serviceWorker.ready,'the app has not finished loading. Close it, open it again and tap the bell.',15000);
+    const perm=await wait(Notification.requestPermission(),'your phone did not answer. Check that notifications are allowed for this app in the phone settings, then tap the bell again.',90000);
+    if(perm!=='granted')return say(perm==='denied'?'Notifications are blocked on this device. Open the phone or browser settings, find this app under Notifications, allow them, then tap the bell again.':'Notifications are still off. Tap the bell again and choose Allow.');
     const raw=atob((VAPID_PUB+'==='.slice((VAPID_PUB.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/'));
     const key=Uint8Array.from(raw,c=>c.charCodeAt(0));
     const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));
