@@ -1099,7 +1099,9 @@ c.append(el('div',{class:'item overall lec'},el('div',{class:'lab'},'Total mark:
   upd();return c;
 }
 const VAPID_PUB='BBpa7btWXnFzfNaD8YIXe9Xa1ww46WmVyBlb-j74ebiPKI0XJPcSyhNzY26p9YxzbvYvFOzW0AAXhToLg6XcO20';
-async function enablePush(quiet){const say=m=>{if(!quiet)alert(m)};
+let pushJob=Promise.resolve();
+function enablePush(quiet){return pushJob=pushJob.catch(()=>{}).then(()=>enablePushNow(quiet))}
+async function enablePushNow(quiet){const say=m=>{if(!quiet)alert(m)};
   try{
     if(!('serviceWorker' in navigator)||!('PushManager' in window))return say('Notifications cannot be turned on from here. On an iPhone, add the app to your home screen and open it from that icon, then tap the bell again.');
     const wait=(p,m,t)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(m)),t))]);const reg=await wait(navigator.serviceWorker.ready,'the app has not finished loading. Close it, open it again and tap the bell.',15000);
@@ -1107,10 +1109,12 @@ async function enablePush(quiet){const say=m=>{if(!quiet)alert(m)};
     if(perm!=='granted')return say(perm==='denied'?'Notifications are blocked on this device. Open the phone or browser settings, find this app under Notifications, allow them, then tap the bell again.':'Notifications are still off. Tap the bell again and choose Allow.');
     const raw=atob((VAPID_PUB+'==='.slice((VAPID_PUB.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/'));
     const key=Uint8Array.from(raw,c=>c.charCodeAt(0));
-    const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));
+    let old=await reg.pushManager.getSubscription();if(old&&!quiet){const ep=old.endpoint;await old.unsubscribe();old=null;await sb.from('push_subs').delete().eq('endpoint',ep)}
+    const sub=old||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));
     const j=sub.toJSON();
     const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
-    say(error?'Could not save: '+error.message:'Notifications are on for this device.');
+    if(error)return say('Could not save: '+error.message);
+    if(!quiet){let shown=true;try{await reg.showNotification('Biology Lessons',{body:'Test: notifications work on this device.',icon:'icon.svg?v=2',badge:'icon.svg?v=2',tag:'hw-test'})}catch(e){shown=false}say('Notifications are on for this device.'+(shown?' A test notification has just been sent. Pull down from the top of the screen to see it.':' The test notification could not be shown.'))}
   }catch(e){say('Could not turn on notifications: '+e.message)}
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
