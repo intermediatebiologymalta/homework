@@ -640,7 +640,7 @@ function teacherLogin(msg){
   const e=el('input',{type:'email',placeholder:'Email',autocomplete:'username',style:'width:100%;max-width:320px'}),p=el('input',{type:'password',placeholder:'Password',autocomplete:'current-password',style:'width:100%;max-width:320px'});
   const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:e.value.trim(),password:p.value});error?teacherLogin('Sign-in failed.'):teacherHome()};
   p.addEventListener('keydown',x=>{if(x.key==='Enter')go()});
-  show(el('h1',{},'Lecturer sign-in'),el('div',{class:'card'},el('div',{},e),el('div',{style:'margin-top:8px'},p),el('div',{class:'bar'},el('button',{class:'btn',onclick:go},'Sign in')),msg&&el('div',{class:'err'},msg)),...icard());
+  show(el('h1',{},'Lecturer sign-in'),el('div',{class:'card'},el('div',{},e),el('div',{style:'margin-top:8px'},p),el('div',{class:'bar'},el('button',{class:'btn',onclick:go},'Sign in')),msg&&el('div',{class:'err'},msg)),el('p',{style:'margin:14px 0'},el('a',{href:'#',style:'color:var(--accent);font-weight:600;display:inline-block;padding:8px 0'},'Student? Go to the student sign-in')),...icard());
 }
 
 function tBackup(out){
